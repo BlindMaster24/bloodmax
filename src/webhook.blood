@@ -1,0 +1,22 @@
+/// MAX webhook safe multipart/JSON body handling: parse updates array and dispatch each.
+namespace bloodmax
+
+@derive(std.Show)
+pub struct WebhookResult {
+    pub total: u64
+    pub handled: u64
+    pub actions_run: u64
+}
+
+pub fn handle_webhook(body: str, d: bloodmax.dispatcher.Dispatcher, c: bloodmax.Client) -> Option<WebhookResult> needs { http.Client, bloodmax.fsm.FsmStorage } fails { bloodmax.MaxError, bloodmax.fsm.FsmError } {
+    let updates = parse_webhook_updates(body) ?? return Option<WebhookResult>.None
+    let total = updates.len()
+    let handled: u64 = 0u64
+    let actions: u64 = 0u64
+    for i in 0..total {
+        let rep = d.dispatch(c, updates[i].clone())?
+        if rep.handled { handled += 1u64 }
+        actions += rep.actions_run
+    }
+    Option.Some(WebhookResult { total, handled, actions_run: actions })
+}
