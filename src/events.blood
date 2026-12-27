@@ -126,3 +126,11 @@ pub fn is_update(env: UpdateEnvelope, update_type: str) -> bool {
 pub fn message_text(upd: bloodmax.types.MessageCreatedUpdate) -> str {
     match upd.message.body.text { .Some(t) => t.clone(), .None => "" }
 }
+
+/// True when a message has non-empty text.
+pub fn has_text(upd: bloodmax.types.MessageCreatedUpdate) -> bool {
+    match upd.message.body.text {
+        .Some(t) => t.len() > 0u64,
+        .None => false,
+    }
+}
