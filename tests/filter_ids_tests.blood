@@ -1,0 +1,9 @@
+namespace bloodmax.tests
+
+test "MAX message filters match user and chat id" {
+    let upd = std.json.decode<bloodmax.types.MessageCreatedUpdate>(r#"{"update_type":"message_created","timestamp":1}"#) ?? return
+    let ctx = bloodmax.core.EventContext { update_type: "message_created", timestamp: 1i64, user_id: Option.Some(7i64), chat_id: Option.Some(9i64) }
+    assert bloodmax.filters.matches_message(bloodmax.filters.MessageFilter.FromUser { user_id: 7i64 }, ctx, upd) == true
+    assert bloodmax.filters.matches_message(bloodmax.filters.MessageFilter.FromUser { user_id: 8i64 }, ctx, upd) == false
+    assert bloodmax.filters.matches_message(bloodmax.filters.MessageFilter.ChatId { chat_id: 9i64 }, ctx, upd) == true
+}

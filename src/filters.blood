@@ -23,6 +23,8 @@ pub enum MessageFilter {
     Command { name: str }
     TextContains { needle: str }
     State { state: str }
+    FromUser { user_id: i64 }
+    ChatId { chat_id: i64 }
     Custom { func: fn(bloodmax.core.EventContext, bloodmax.types.MessageCreatedUpdate) -> bool }
 }
 
@@ -59,6 +61,14 @@ pub fn matches_message(filter: MessageFilter, ctx: bloodmax.core.EventContext, u
         }
         .State { state } => match ctx.state.clone() {
             .Some(cur) => cur == state,
+            .None => false,
+        }
+        .FromUser { user_id } => match ctx.user_id {
+            .Some(v) => v == user_id,
+            .None => false,
+        }
+        .ChatId { chat_id } => match ctx.chat_id {
+            .Some(v) => v == chat_id,
             .None => false,
         }
         .Custom { func } => func(ctx, upd),

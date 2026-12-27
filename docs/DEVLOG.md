@@ -4,3 +4,4 @@
 - Added builders send_text and send_text_with_keyboard convenience helpers; 2 tests (25 total).
 - Added stateful PollState + poll_once with marker persistence; 1 test (26 total).
 - Added message_body_markdown/message_body_html/message_body_format builders with TextFormat; 1 test (27 total).
+- Added MessageFilter.FromUser and ChatId filters; 1 test (28 total).
