@@ -1,0 +1,10 @@
+namespace bloodmax.tests
+
+test "MAX command_name extracts command without slash and mention" {
+    let fixture = r#"{"update_type":"message_created","timestamp":1,"message":{"sender":{"user_id":7,"first_name":"A","is_bot":false},"recipient":{"chat_id":7,"chat_type":"dialog"},"timestamp":1,"body":{"mid":"m1","seq":1,"text":"/ban@mybot user 1"}}}"#
+    let upd = std.json.decode<bloodmax.types.MessageCreatedUpdate>(fixture) ?? return
+    assert bloodmax.events.command_name(upd) is .Some("ban")
+    let fixture2 = r#"{"update_type":"message_created","timestamp":1,"message":{"sender":{"user_id":7,"first_name":"A","is_bot":false},"recipient":{"chat_id":7,"chat_type":"dialog"},"timestamp":1,"body":{"mid":"m1","seq":1,"text":"hello"}}}"#
+    let upd2 = std.json.decode<bloodmax.types.MessageCreatedUpdate>(fixture2) ?? return
+    assert bloodmax.events.command_name(upd2) is .None
+}

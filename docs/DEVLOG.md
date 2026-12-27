@@ -21,3 +21,4 @@
 - Added CallbackFilter.HasPayload; 1 test (42 total).
 - - send_image_token helper and roadmap/changelog refresh.
 - Added events.command_arguments helper; 1 test (44 total).
+- Added events.command_name extractor; 1 test (45 total).

@@ -93,3 +93,26 @@ pub fn command_arguments(upd: bloodmax.types.MessageCreatedUpdate) -> Option<str
         .None => Option<str>.None,
     }
 }
+
+/// Extract command name (without leading slash and @bot suffix) from a message.
+pub fn command_name(upd: bloodmax.types.MessageCreatedUpdate) -> Option<str> {
+    match upd.message.body.text.clone() {
+        .Some(text) => {
+            if !text.starts_with("/") { return Option<str>.None }
+            let end: u64 = text.len()
+            let s: Option<u64> = try { .Some(text.find(" ")?) } catch { std.NotFound { .. } => Option<u64>.None }
+            match s { .Some(pos) => end = pos, .None => {} }
+            let mut_end = end
+            let i: u64 = 1u64
+            while i < end {
+                if text.byte(i) == '@' { mut_end = i; break }
+                i += 1u64
+            }
+            if mut_end <= 1u64 { return Option<str>.None }
+            let name = text[1u64..mut_end].clone()
+            let _ = end
+            Option.Some(name)
+        }
+        .None => Option<str>.None,
+    }
+}
