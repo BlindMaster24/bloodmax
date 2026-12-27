@@ -1,0 +1,9 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json)
+pub struct LocationAttachment {
+    pub type: str,
+    pub latitude: f64,
+    pub longitude: f64,
+}

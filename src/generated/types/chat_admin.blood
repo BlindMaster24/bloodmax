@@ -1,0 +1,9 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json)
+pub struct ChatAdmin {
+    pub user_id: i64,
+    pub permissions: Vec<ChatAdminPermission>,
+    pub alias: Option<str> = .None,
+}

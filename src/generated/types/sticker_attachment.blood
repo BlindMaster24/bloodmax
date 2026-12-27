@@ -1,0 +1,10 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json)
+pub struct StickerAttachment {
+    pub type: str,
+    pub payload: StickerAttachmentPayload,
+    pub width: i64,
+    pub height: i64,
+}

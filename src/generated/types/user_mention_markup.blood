@@ -1,0 +1,12 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json)
+pub struct UserMentionMarkup {
+    pub type: str,
+    @std.Json(rename: "from")
+    pub from_: i64,
+    pub length: i64,
+    pub user_link: Option<str> = .None,
+    pub user_id: Option<i64> = .None,
+}

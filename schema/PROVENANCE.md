@@ -6,3 +6,4 @@
 - Snapshot files: `schema/max-api-schema/schema.yaml` and upstream `README.mdx` copied verbatim for reference.
 - Base URL documented by schema: https://platform-api2.max.ru
 - Fetched: 2026-12-27.
+- Derived data: `schema/max-api-schema/schema.json` is a JSON serialization of the same `schema.yaml` (OpenAPI 3.0.0) produced once with Bun YAML parser on 2026-12-27 for Blood-native `std.json` tooling; the YAML stays canonical.

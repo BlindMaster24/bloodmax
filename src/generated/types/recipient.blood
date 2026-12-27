@@ -1,0 +1,10 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json)
+pub struct Recipient {
+    pub chat_id: Option<i64> = .None,
+    pub chat_type: ChatType,
+    pub user_id: Option<i64> = .None,
+    pub post_id: Option<str> = .None,
+}

@@ -1,0 +1,8 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json, std.Eq, Copy)
+pub enum TextFormat {
+    @std.Json(rename: "markdown") Markdown
+    @std.Json(rename: "html") Html
+}

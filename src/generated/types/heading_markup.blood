@@ -1,0 +1,10 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json)
+pub struct HeadingMarkup {
+    pub type: str,
+    @std.Json(rename: "from")
+    pub from_: i64,
+    pub length: i64,
+}

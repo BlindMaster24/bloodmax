@@ -1,0 +1,9 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json)
+pub struct PhotoAttachmentPayload {
+    pub photo_id: i64,
+    pub token: str,
+    pub url: str,
+}

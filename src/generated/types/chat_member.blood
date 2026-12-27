@@ -1,0 +1,21 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json)
+pub struct ChatMember {
+    pub user_id: i64,
+    pub first_name: str,
+    pub last_name: Option<str> = .None,
+    pub username: Option<str> = .None,
+    pub is_bot: bool,
+    pub last_activity_time: Option<i64> = .None,
+    pub description: Option<str> = .None,
+    pub avatar_url: Option<str> = .None,
+    pub full_avatar_url: Option<str> = .None,
+    pub last_access_time: i64,
+    pub is_owner: bool,
+    pub is_admin: bool,
+    pub join_time: i64,
+    pub permissions: Option<Vec<ChatAdminPermission>> = .None,
+    pub alias: Option<str> = .None,
+}

@@ -1,0 +1,11 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json)
+pub struct NewMessageBody {
+    pub text: Option<str> = .None,
+    pub attachments: Option<Vec<AttachmentRequest>> = .None,
+    pub link: Option<NewMessageLink> = .None,
+    pub notify: Option<bool> = .None,
+    pub format: Option<TextFormat> = .None,
+}

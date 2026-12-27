@@ -1,0 +1,12 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json)
+pub struct VideoAttachment {
+    pub type: str,
+    pub payload: MediaAttachmentPayload,
+    pub thumbnail: Option<VideoThumbnail> = .None,
+    pub width: Option<i64> = .None,
+    pub height: Option<i64> = .None,
+    pub duration: Option<i64> = .None,
+}

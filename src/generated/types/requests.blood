@@ -1,0 +1,235 @@
+/// Generated request structs from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+/// Request parameters for getMyInfo (GET /me).
+@derive(std.Json)
+pub struct GetMyInfoRequest {
+}
+
+/// Request parameters for editMyCommands (PATCH /me/commands).
+@derive(std.Json)
+pub struct EditMyCommandsRequest {
+    pub body: BotCommandsPatch,
+}
+
+/// Request parameters for getChat (GET /chats/{chatId}).
+@derive(std.Json)
+pub struct GetChatRequest {
+    pub chatId: i64,
+}
+
+/// Request parameters for editChat (PATCH /chats/{chatId}).
+@derive(std.Json)
+pub struct EditChatRequest {
+    pub chatId: i64,
+    pub body: ChatPatch,
+}
+
+/// Request parameters for sendAction (POST /chats/{chatId}/actions).
+@derive(std.Json)
+pub struct SendActionRequest {
+    pub chatId: i64,
+    pub body: ActionRequestBody,
+}
+
+/// Request parameters for getPinnedMessage (GET /chats/{chatId}/pin).
+@derive(std.Json)
+pub struct GetPinnedMessageRequest {
+    pub chatId: i64,
+}
+
+/// Request parameters for pinMessage (PUT /chats/{chatId}/pin).
+@derive(std.Json)
+pub struct PinMessageRequest {
+    pub chatId: i64,
+    pub body: PinMessageBody,
+}
+
+/// Request parameters for unpinMessage (DELETE /chats/{chatId}/pin).
+@derive(std.Json)
+pub struct UnpinMessageRequest {
+    pub chatId: i64,
+}
+
+/// Request parameters for getMembership (GET /chats/{chatId}/members/me).
+@derive(std.Json)
+pub struct GetMembershipRequest {
+    pub chatId: i64,
+}
+
+/// Request parameters for leaveChat (DELETE /chats/{chatId}/members/me).
+@derive(std.Json)
+pub struct LeaveChatRequest {
+    pub chatId: i64,
+}
+
+/// Request parameters for getAdmins (GET /chats/{chatId}/members/admins).
+@derive(std.Json)
+pub struct GetAdminsRequest {
+    pub chatId: i64,
+}
+
+/// Request parameters for postAdmins (POST /chats/{chatId}/members/admins).
+@derive(std.Json)
+pub struct PostAdminsRequest {
+    pub chatId: i64,
+    pub body: ChatAdminsList,
+}
+
+/// Request parameters for deleteAdmins (DELETE /chats/{chatId}/members/admins/{userId}).
+@derive(std.Json)
+pub struct DeleteAdminsRequest {
+    pub chatId: i64,
+    pub userId: i64,
+}
+
+/// Request parameters for getMembers (GET /chats/{chatId}/members).
+@derive(std.Json)
+pub struct GetMembersRequest {
+    pub chatId: i64,
+    pub user_ids: Option<Vec<i64>> = .None,
+    pub marker: Option<i64> = .None,
+    pub count: Option<i64> = .None,
+}
+
+/// Request parameters for addMembers (POST /chats/{chatId}/members).
+@derive(std.Json)
+pub struct AddMembersRequest {
+    pub chatId: i64,
+    pub body: UserIdsList,
+}
+
+/// Request parameters for removeMember (DELETE /chats/{chatId}/members).
+@derive(std.Json)
+pub struct RemoveMemberRequest {
+    pub chatId: i64,
+    pub user_id: i64,
+    pub block: Option<bool> = .None,
+}
+
+/// Request parameters for getSubscriptions (GET /subscriptions).
+@derive(std.Json)
+pub struct GetSubscriptionsRequest {
+}
+
+/// Request parameters for subscribe (POST /subscriptions).
+@derive(std.Json)
+pub struct SubscribeRequest {
+    pub body: SubscriptionRequestBody,
+}
+
+/// Request parameters for unsubscribe (DELETE /subscriptions).
+@derive(std.Json)
+pub struct UnsubscribeRequest {
+    pub url: str,
+}
+
+/// Request parameters for getUploadUrl (POST /uploads).
+@derive(std.Json)
+pub struct GetUploadUrlRequest {
+    pub type: UploadType,
+}
+
+/// Request parameters for getMessages (GET /messages).
+@derive(std.Json)
+pub struct GetMessagesRequest {
+    pub chat_id: Option<i64> = .None,
+    pub message_ids: Option<std.json.Value> = .None,
+    pub from_: Option<i64> = .None,
+    pub to: Option<i64> = .None,
+    pub before: Option<i64> = .None,
+    pub after: Option<i64> = .None,
+    pub count: Option<i64> = .None,
+}
+
+/// Request parameters for sendMessage (POST /messages).
+@derive(std.Json)
+pub struct SendMessageRequest {
+    pub user_id: Option<i64> = .None,
+    pub chat_id: Option<i64> = .None,
+    pub disable_link_preview: Option<bool> = .None,
+    pub body: NewMessageBody,
+}
+
+/// Request parameters for editMessage (PUT /messages).
+@derive(std.Json)
+pub struct EditMessageRequest {
+    pub message_id: str,
+    pub body: NewMessageBody,
+}
+
+/// Request parameters for deleteMessage (DELETE /messages).
+@derive(std.Json)
+pub struct DeleteMessageRequest {
+    pub message_id: str,
+}
+
+/// Request parameters for getMessageById (GET /messages/{messageId}).
+@derive(std.Json)
+pub struct GetMessageByIdRequest {
+    pub messageId: str,
+}
+
+/// Request parameters for getComments (GET /messages/{messageId}/comments).
+@derive(std.Json)
+pub struct GetCommentsRequest {
+    pub messageId: str,
+    pub comment_ids: Option<std.json.Value> = .None,
+    pub before: Option<i64> = .None,
+    pub after: Option<i64> = .None,
+    pub count: Option<i64> = .None,
+}
+
+/// Request parameters for sendComment (POST /messages/{messageId}/comments).
+@derive(std.Json)
+pub struct SendCommentRequest {
+    pub messageId: str,
+    pub disable_link_preview: Option<bool> = .None,
+    pub body: NewCommentBody,
+}
+
+/// Request parameters for editComment (PUT /messages/{messageId}/comments).
+@derive(std.Json)
+pub struct EditCommentRequest {
+    pub messageId: str,
+    pub comment_id: str,
+    pub body: NewCommentBody,
+}
+
+/// Request parameters for deleteComment (DELETE /messages/{messageId}/comments).
+@derive(std.Json)
+pub struct DeleteCommentRequest {
+    pub messageId: str,
+    pub comment_id: str,
+}
+
+/// Request parameters for getCommentById (GET /messages/{messageId}/comments/{commentId}).
+@derive(std.Json)
+pub struct GetCommentByIdRequest {
+    pub messageId: str,
+    pub commentId: str,
+}
+
+/// Request parameters for getVideoAttachmentDetails (GET /videos/{videoToken}).
+@derive(std.Json)
+pub struct GetVideoAttachmentDetailsRequest {
+    pub videoToken: str,
+}
+
+/// Request parameters for answerOnCallback (POST /answers).
+@derive(std.Json)
+pub struct AnswerOnCallbackRequest {
+    pub callback_id: str,
+    pub disable_link_preview: Option<bool> = .None,
+    pub body: CallbackAnswer,
+}
+
+/// Request parameters for getUpdates (GET /updates).
+@derive(std.Json)
+pub struct GetUpdatesRequest {
+    pub limit: Option<i64> = .None,
+    pub timeout: Option<i64> = .None,
+    pub marker: Option<i64> = .None,
+    pub types: Option<Vec<str>> = .None,
+}
+

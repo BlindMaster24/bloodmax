@@ -1,0 +1,11 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json)
+pub struct ModifyMembersResult {
+    pub success: bool,
+    pub message: Option<str> = .None,
+    pub code: Option<str> = .None,
+    pub failed_user_ids: Option<Vec<i64>> = .None,
+    pub failed_user_details: Option<Vec<FailedUserDetails>> = .None,
+}

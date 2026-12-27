@@ -1,0 +1,8 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json)
+pub struct ChatMembersList {
+    pub members: Vec<ChatMember>,
+    pub marker: Option<i64> = .None,
+}

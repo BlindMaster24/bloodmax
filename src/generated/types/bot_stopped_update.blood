@@ -1,0 +1,11 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json)
+pub struct BotStoppedUpdate {
+    pub update_type: str,
+    pub timestamp: i64,
+    pub chat_id: i64,
+    pub user: User,
+    pub user_locale: Option<str> = .None,
+}

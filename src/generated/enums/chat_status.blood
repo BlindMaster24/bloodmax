@@ -1,0 +1,11 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json, std.Eq, Copy)
+pub enum ChatStatus {
+    @std.Json(rename: "active") Active
+    @std.Json(rename: "removed") Removed
+    @std.Json(rename: "left") Left
+    @std.Json(rename: "closed") Closed
+    @std.Json(rename: "suspended") Suspended
+}

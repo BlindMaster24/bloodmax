@@ -1,0 +1,65 @@
+namespace bloodmax.tests
+
+test "generated UploadEndpoint and BotCommand JSON roundtrip" {
+    let ep = std.json.decode<bloodmax.types.UploadEndpoint>("{\"url\":\"https://u\",\"token\":null}")?
+    assert ep.url == "https://u"
+    assert ep.token is .None
+    let enc = std.json.encode(ep.clone())
+    assert enc.contains("\"url\":\"https://u\"")
+    let cmd = std.json.decode<bloodmax.types.BotCommand>("{\"name\":\"start\"}")?
+    assert cmd.name == "start"
+    assert cmd.description is .None
+    let cmd2 = std.json.decode<bloodmax.types.BotCommand>("{\"name\":\"help\",\"description\":\"Show help\"}")?
+    assert cmd2.description is .Some("Show help")
+}
+
+test "generated enum and struct with enum field roundtrip" {
+    let t = std.json.decode<bloodmax.types.ChatType>("\"channel\"")?
+    assert t == bloodmax.types.ChatType.Channel
+    assert std.json.encode(t) == "\"channel\""
+    let btn = std.json.decode<bloodmax.types.LinkButton>("{\"type\":\"link\",\"text\":\"Go\",\"url\":\"https://example.com\"}")?
+    assert btn.text == "Go" && btn.url == "https://example.com"
+    let chat = std.json.decode<bloodmax.types.Chat>("{\"chat_id\":1,\"type\":\"dialog\",\"status\":\"active\",\"last_event_time\":10,\"participants_count\":2,\"is_public\":false}")?
+    assert chat.chat_id == 1i64
+    assert chat.type == bloodmax.types.ChatType.Dialog
+    assert chat.status == bloodmax.types.ChatStatus.Active
+    assert chat.title is .None
+}
+
+test "generated request struct decodes path and body fields" {
+    let req = std.json.decode<bloodmax.types.GetChatRequest>("{\"chatId\":42}")?
+    assert req.chatId == 42i64
+    let patch = std.json.decode<bloodmax.types.EditMyCommandsRequest>("{\"body\":{\"commands\":[]}}")?
+    let ok = match patch.body.commands {
+        .Some(list) => list.len() == 0u64,
+        .None => false,
+    }
+    assert ok
+}
+
+test "generated operation catalog has all 33 operations" {
+    let ops = bloodmax.methods.operations()
+    assert ops.len() == 33u64
+    let found_send = false
+    let found_chat = false
+    for i in 0..ops.len() {
+        let op = ops[i].clone()
+        if op.operation_id == "sendMessage" {
+            found_send = true
+            assert op.method == "POST"
+            assert op.path == "/messages"
+            assert op.request_type == "SendMessageRequest"
+            assert op.response_type is .Some("SendMessageResult")
+            assert op.query_params.len() == 3u64
+            assert op.query_params[0u64] == "user_id"
+        }
+        if op.operation_id == "getChat" {
+            found_chat = true
+            assert op.method == "GET"
+            assert op.path == "/chats/{chatId}"
+            assert op.path_params.len() == 1u64 && op.path_params[0u64] == "chatId"
+            assert op.response_type is .Some("Chat")
+        }
+    }
+    assert found_send && found_chat
+}

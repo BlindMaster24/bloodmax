@@ -1,0 +1,11 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json)
+pub struct ShareAttachment {
+    pub type: str,
+    pub payload: ShareAttachmentPayload,
+    pub title: Option<str> = .None,
+    pub description: Option<str> = .None,
+    pub image_url: Option<str> = .None,
+}

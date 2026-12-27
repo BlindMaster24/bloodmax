@@ -1,0 +1,10 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json)
+pub struct ContactAttachmentRequestPayload {
+    pub name: Option<str> = .None,
+    pub contact_id: Option<i64> = .None,
+    pub vcf_info: Option<str> = .None,
+    pub vcf_phone: Option<str> = .None,
+}

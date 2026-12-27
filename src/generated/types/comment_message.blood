@@ -1,0 +1,12 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json)
+pub struct CommentMessage {
+    pub sender: Option<User> = .None,
+    pub recipient: Recipient,
+    pub timestamp: i64,
+    pub link: Option<CommentLinkedMessage> = .None,
+    pub body: CommentMessageBody,
+    pub stat: Option<MessageStat> = .None,
+}

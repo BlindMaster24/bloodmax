@@ -1,0 +1,12 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json, std.Eq, Copy)
+pub enum SenderAction {
+    @std.Json(rename: "typing_on") TypingOn
+    @std.Json(rename: "sending_photo") SendingPhoto
+    @std.Json(rename: "sending_video") SendingVideo
+    @std.Json(rename: "sending_audio") SendingAudio
+    @std.Json(rename: "sending_file") SendingFile
+    @std.Json(rename: "mark_seen") MarkSeen
+}

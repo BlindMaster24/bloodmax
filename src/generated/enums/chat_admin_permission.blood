@@ -1,0 +1,17 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json, std.Eq, Copy)
+pub enum ChatAdminPermission {
+    @std.Json(rename: "read_all_messages") ReadAllMessages
+    @std.Json(rename: "add_remove_members") AddRemoveMembers
+    @std.Json(rename: "add_admins") AddAdmins
+    @std.Json(rename: "change_chat_info") ChangeChatInfo
+    @std.Json(rename: "pin_message") PinMessage
+    @std.Json(rename: "edit_link") EditLink
+    @std.Json(rename: "write") Write
+    @std.Json(rename: "edit") Edit
+    @std.Json(rename: "delete") Delete
+    @std.Json(rename: "can_call") CanCall
+    @std.Json(rename: "view_stats") ViewStats
+}

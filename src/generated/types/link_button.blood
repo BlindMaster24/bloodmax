@@ -1,0 +1,9 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json)
+pub struct LinkButton {
+    pub type: str,
+    pub text: str,
+    pub url: str,
+}

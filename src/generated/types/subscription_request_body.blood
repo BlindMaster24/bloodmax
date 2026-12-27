@@ -1,0 +1,9 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json)
+pub struct SubscriptionRequestBody {
+    pub url: str,
+    pub secret: Option<str> = .None,
+    pub update_types: Option<Vec<str>> = .None,
+}

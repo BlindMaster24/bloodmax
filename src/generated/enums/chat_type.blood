@@ -1,0 +1,9 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json, std.Eq, Copy)
+pub enum ChatType {
+    @std.Json(rename: "dialog") Dialog
+    @std.Json(rename: "chat") Chat
+    @std.Json(rename: "channel") Channel
+}

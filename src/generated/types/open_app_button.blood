@@ -1,0 +1,11 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json)
+pub struct OpenAppButton {
+    pub type: str,
+    pub text: str,
+    pub payload: Option<str> = .None,
+    pub web_app: str,
+    pub contact_id: Option<i64> = .None,
+}

@@ -1,0 +1,10 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json, std.Eq, Copy)
+pub enum UploadType {
+    @std.Json(rename: "image") Image
+    @std.Json(rename: "video") Video
+    @std.Json(rename: "audio") Audio
+    @std.Json(rename: "file") File
+}

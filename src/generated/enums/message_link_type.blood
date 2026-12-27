@@ -1,0 +1,8 @@
+/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+namespace bloodmax.types
+
+@derive(std.Json, std.Eq, Copy)
+pub enum MessageLinkType {
+    @std.Json(rename: "forward") Forward
+    @std.Json(rename: "reply") Reply
+}

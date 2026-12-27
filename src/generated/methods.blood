@@ -1,0 +1,305 @@
+/// Generated MAX Bot API operation catalog. Do not edit by hand.
+namespace bloodmax.methods
+
+/// HTTP operation metadata.
+pub struct OperationSpec {
+    pub operation_id: str
+    pub method: str
+    pub path: str
+    pub path_params: Vec<str>
+    pub query_params: Vec<str>
+    pub request_type: str
+    pub response_type: Option<str>
+}
+
+/// All operations from the pinned MAX Bot API OpenAPI schema.
+pub fn operations() -> Vec<OperationSpec> {
+    let out: Vec<OperationSpec> = Vec.new()
+    out.push(OperationSpec { operation_id: "getMyInfo", method: "GET", path: "/me", path_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, request_type: "GetMyInfoRequest", response_type: Option.Some("BotInfo") })
+    out.push(OperationSpec { operation_id: "editMyCommands", method: "PATCH", path: "/me/commands", path_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, request_type: "EditMyCommandsRequest", response_type: Option.Some("BotCommandsInfo") })
+    out.push(OperationSpec { operation_id: "getChat", method: "GET", path: "/chats/{chatId}", path_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("chatId")
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, request_type: "GetChatRequest", response_type: Option.Some("Chat") })
+    out.push(OperationSpec { operation_id: "editChat", method: "PATCH", path: "/chats/{chatId}", path_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("chatId")
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, request_type: "EditChatRequest", response_type: Option.Some("Chat") })
+    out.push(OperationSpec { operation_id: "sendAction", method: "POST", path: "/chats/{chatId}/actions", path_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("chatId")
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, request_type: "SendActionRequest", response_type: Option.None })
+    out.push(OperationSpec { operation_id: "getPinnedMessage", method: "GET", path: "/chats/{chatId}/pin", path_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("chatId")
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, request_type: "GetPinnedMessageRequest", response_type: Option.Some("GetPinnedMessageResult") })
+    out.push(OperationSpec { operation_id: "pinMessage", method: "PUT", path: "/chats/{chatId}/pin", path_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("chatId")
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, request_type: "PinMessageRequest", response_type: Option.None })
+    out.push(OperationSpec { operation_id: "unpinMessage", method: "DELETE", path: "/chats/{chatId}/pin", path_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("chatId")
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, request_type: "UnpinMessageRequest", response_type: Option.None })
+    out.push(OperationSpec { operation_id: "getMembership", method: "GET", path: "/chats/{chatId}/members/me", path_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("chatId")
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, request_type: "GetMembershipRequest", response_type: Option.Some("ChatMember") })
+    out.push(OperationSpec { operation_id: "leaveChat", method: "DELETE", path: "/chats/{chatId}/members/me", path_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("chatId")
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, request_type: "LeaveChatRequest", response_type: Option.None })
+    out.push(OperationSpec { operation_id: "getAdmins", method: "GET", path: "/chats/{chatId}/members/admins", path_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("chatId")
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, request_type: "GetAdminsRequest", response_type: Option.Some("ChatMembersList") })
+    out.push(OperationSpec { operation_id: "postAdmins", method: "POST", path: "/chats/{chatId}/members/admins", path_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("chatId")
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, request_type: "PostAdminsRequest", response_type: Option.None })
+    out.push(OperationSpec { operation_id: "deleteAdmins", method: "DELETE", path: "/chats/{chatId}/members/admins/{userId}", path_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("chatId")
+        v.push("userId")
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, request_type: "DeleteAdminsRequest", response_type: Option.None })
+    out.push(OperationSpec { operation_id: "getMembers", method: "GET", path: "/chats/{chatId}/members", path_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("chatId")
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("user_ids")
+        v.push("marker")
+        v.push("count")
+        v
+    }, request_type: "GetMembersRequest", response_type: Option.Some("ChatMembersList") })
+    out.push(OperationSpec { operation_id: "addMembers", method: "POST", path: "/chats/{chatId}/members", path_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("chatId")
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, request_type: "AddMembersRequest", response_type: Option.Some("ModifyMembersResult") })
+    out.push(OperationSpec { operation_id: "removeMember", method: "DELETE", path: "/chats/{chatId}/members", path_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("chatId")
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("user_id")
+        v.push("block")
+        v
+    }, request_type: "RemoveMemberRequest", response_type: Option.None })
+    out.push(OperationSpec { operation_id: "getSubscriptions", method: "GET", path: "/subscriptions", path_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, request_type: "GetSubscriptionsRequest", response_type: Option.Some("GetSubscriptionsResult") })
+    out.push(OperationSpec { operation_id: "subscribe", method: "POST", path: "/subscriptions", path_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, request_type: "SubscribeRequest", response_type: Option.None })
+    out.push(OperationSpec { operation_id: "unsubscribe", method: "DELETE", path: "/subscriptions", path_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("url")
+        v
+    }, request_type: "UnsubscribeRequest", response_type: Option.None })
+    out.push(OperationSpec { operation_id: "getUploadUrl", method: "POST", path: "/uploads", path_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("type")
+        v
+    }, request_type: "GetUploadUrlRequest", response_type: Option.Some("UploadEndpoint") })
+    out.push(OperationSpec { operation_id: "getMessages", method: "GET", path: "/messages", path_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("chat_id")
+        v.push("message_ids")
+        v.push("from")
+        v.push("to")
+        v.push("before")
+        v.push("after")
+        v.push("count")
+        v
+    }, request_type: "GetMessagesRequest", response_type: Option.Some("MessageList") })
+    out.push(OperationSpec { operation_id: "sendMessage", method: "POST", path: "/messages", path_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("user_id")
+        v.push("chat_id")
+        v.push("disable_link_preview")
+        v
+    }, request_type: "SendMessageRequest", response_type: Option.Some("SendMessageResult") })
+    out.push(OperationSpec { operation_id: "editMessage", method: "PUT", path: "/messages", path_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("message_id")
+        v
+    }, request_type: "EditMessageRequest", response_type: Option.None })
+    out.push(OperationSpec { operation_id: "deleteMessage", method: "DELETE", path: "/messages", path_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("message_id")
+        v
+    }, request_type: "DeleteMessageRequest", response_type: Option.None })
+    out.push(OperationSpec { operation_id: "getMessageById", method: "GET", path: "/messages/{messageId}", path_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("messageId")
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, request_type: "GetMessageByIdRequest", response_type: Option.Some("Message") })
+    out.push(OperationSpec { operation_id: "getComments", method: "GET", path: "/messages/{messageId}/comments", path_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("messageId")
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("comment_ids")
+        v.push("before")
+        v.push("after")
+        v.push("count")
+        v
+    }, request_type: "GetCommentsRequest", response_type: Option.Some("CommentMessageList") })
+    out.push(OperationSpec { operation_id: "sendComment", method: "POST", path: "/messages/{messageId}/comments", path_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("messageId")
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("disable_link_preview")
+        v
+    }, request_type: "SendCommentRequest", response_type: Option.Some("SendCommentResult") })
+    out.push(OperationSpec { operation_id: "editComment", method: "PUT", path: "/messages/{messageId}/comments", path_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("messageId")
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("comment_id")
+        v
+    }, request_type: "EditCommentRequest", response_type: Option.None })
+    out.push(OperationSpec { operation_id: "deleteComment", method: "DELETE", path: "/messages/{messageId}/comments", path_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("messageId")
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("comment_id")
+        v
+    }, request_type: "DeleteCommentRequest", response_type: Option.None })
+    out.push(OperationSpec { operation_id: "getCommentById", method: "GET", path: "/messages/{messageId}/comments/{commentId}", path_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("messageId")
+        v.push("commentId")
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, request_type: "GetCommentByIdRequest", response_type: Option.Some("CommentMessage") })
+    out.push(OperationSpec { operation_id: "getVideoAttachmentDetails", method: "GET", path: "/videos/{videoToken}", path_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("videoToken")
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, request_type: "GetVideoAttachmentDetailsRequest", response_type: Option.Some("VideoAttachmentDetails") })
+    out.push(OperationSpec { operation_id: "answerOnCallback", method: "POST", path: "/answers", path_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("callback_id")
+        v.push("disable_link_preview")
+        v
+    }, request_type: "AnswerOnCallbackRequest", response_type: Option.None })
+    out.push(OperationSpec { operation_id: "getUpdates", method: "GET", path: "/updates", path_params: {
+        let v: Vec<str> = Vec.new()
+        v
+    }, query_params: {
+        let v: Vec<str> = Vec.new()
+        v.push("limit")
+        v.push("timeout")
+        v.push("marker")
+        v.push("types")
+        v
+    }, request_type: "GetUpdatesRequest", response_type: Option.Some("UpdateList") })
+    out
+}
