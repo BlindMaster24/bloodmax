@@ -1,7 +1,52 @@
-/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+/// Generated discriminated union from schema/max-api-schema/schema.json. Do not edit by hand.
 namespace bloodmax.types
 
-@derive(std.Json)
-pub struct AttachmentRequest {
-    pub type: str,
+pub enum AttachmentRequest {
+    PhotoAttachmentRequest(PhotoAttachmentRequest)
+    VideoAttachmentRequest(VideoAttachmentRequest)
+    AudioAttachmentRequest(AudioAttachmentRequest)
+    FileAttachmentRequest(FileAttachmentRequest)
+    StickerAttachmentRequest(StickerAttachmentRequest)
+    ContactAttachmentRequest(ContactAttachmentRequest)
+    InlineKeyboardAttachmentRequest(InlineKeyboardAttachmentRequest)
+    LocationAttachmentRequest(LocationAttachmentRequest)
+    ShareAttachmentRequest(ShareAttachmentRequest)
+}
+
+impl std.Json for AttachmentRequest {
+    fn to_json(x: Self, mut out: [u8], mut at: u64) {
+        match x {
+            .PhotoAttachmentRequest(v) => std.Json.to_json(v, mut out, mut at)
+            .VideoAttachmentRequest(v) => std.Json.to_json(v, mut out, mut at)
+            .AudioAttachmentRequest(v) => std.Json.to_json(v, mut out, mut at)
+            .FileAttachmentRequest(v) => std.Json.to_json(v, mut out, mut at)
+            .StickerAttachmentRequest(v) => std.Json.to_json(v, mut out, mut at)
+            .ContactAttachmentRequest(v) => std.Json.to_json(v, mut out, mut at)
+            .InlineKeyboardAttachmentRequest(v) => std.Json.to_json(v, mut out, mut at)
+            .LocationAttachmentRequest(v) => std.Json.to_json(v, mut out, mut at)
+            .ShareAttachmentRequest(v) => std.Json.to_json(v, mut out, mut at)
+        }
+    }
+    fn from_json(bytes: [u8], mut at: u64) -> AttachmentRequest fails { std.json.Bad } {
+        std.Json.from_json_at<AttachmentRequest>(bytes, mut at, 0u64)?
+    }
+    fn from_json_at(bytes: [u8], mut at: u64, depth: u64) -> AttachmentRequest fails { std.json.Bad } {
+        let start = at
+        let peek: std.json.Value = std.Json.from_json(bytes, mut at)?
+        at = start
+        let tag = json_tag(peek, "type")
+        if tag == "image" { return .PhotoAttachmentRequest(std.Json.from_json_at<PhotoAttachmentRequest>(bytes, mut at, depth)?) }
+        if tag == "video" { return .VideoAttachmentRequest(std.Json.from_json_at<VideoAttachmentRequest>(bytes, mut at, depth)?) }
+        if tag == "audio" { return .AudioAttachmentRequest(std.Json.from_json_at<AudioAttachmentRequest>(bytes, mut at, depth)?) }
+        if tag == "file" { return .FileAttachmentRequest(std.Json.from_json_at<FileAttachmentRequest>(bytes, mut at, depth)?) }
+        if tag == "sticker" { return .StickerAttachmentRequest(std.Json.from_json_at<StickerAttachmentRequest>(bytes, mut at, depth)?) }
+        if tag == "contact" { return .ContactAttachmentRequest(std.Json.from_json_at<ContactAttachmentRequest>(bytes, mut at, depth)?) }
+        if tag == "inline_keyboard" { return .InlineKeyboardAttachmentRequest(std.Json.from_json_at<InlineKeyboardAttachmentRequest>(bytes, mut at, depth)?) }
+        if tag == "location" { return .LocationAttachmentRequest(std.Json.from_json_at<LocationAttachmentRequest>(bytes, mut at, depth)?) }
+        if tag == "share" { return .ShareAttachmentRequest(std.Json.from_json_at<ShareAttachmentRequest>(bytes, mut at, depth)?) }
+        fail union_bad(start, "AttachmentRequest")
+    }
+    fn absent() -> AttachmentRequest fails { std.json.Bad } {
+        fail union_absent("AttachmentRequest")
+    }
 }

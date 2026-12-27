@@ -1,0 +1,30 @@
+namespace bloodmax.tests
+
+test "generated api.get_my_info and get_upload_url build paths and enum query" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/me", 200, r#"{"user_id":1,"first_name":"Bot","is_bot":true}"#)
+        http.ClientStubCtrl.on_post("/uploads", 200, r#"{"url":"https://u","token":"t"}"#)
+        let c = bloodmax.Client.new("tok")
+        let me = bloodmax.api.get_my_info(c, bloodmax.types.GetMyInfoRequest {})?
+        assert me.user_id == 1i64 && me.first_name == "Bot"
+        let up = bloodmax.api.get_upload_url(c, bloodmax.types.GetUploadUrlRequest { type: bloodmax.types.UploadType.Image })?
+        assert up.url == "https://u" && up.token is .Some("t")
+        let reqs = http.ClientStubCtrl.requests()
+        assert reqs[1].url == "https://platform-api2.max.ru/uploads?type=image"
+    }
+}
+
+test "generated api.get_members encodes path and array query" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/chats/5/members", 200, r#"{"members":[]}"#)
+        let c = bloodmax.Client.new("tok")
+        let ids: Vec<i64> = Vec.new()
+        ids.push(1i64)
+        ids.push(2i64)
+        let req = bloodmax.types.GetMembersRequest { chatId: 5i64, user_ids: Option.Some(ids), marker: Option.Some(3i64), count: Option.Some(10i64) }
+        let res = bloodmax.api.get_members(c, req)?
+        assert res.members.len() == 0u64
+        let reqs = http.ClientStubCtrl.requests()
+        assert reqs[0].url == "https://platform-api2.max.ru/chats/5/members?user_ids=1%2C2&marker=3&count=10"
+    }
+}

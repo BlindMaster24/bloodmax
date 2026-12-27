@@ -1,7 +1,7 @@
 /// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
 namespace bloodmax.types
 
-@derive(std.Json, std.Eq, Copy)
+@derive(std.Json, std.Eq, Copy, std.Show)
 pub enum ChatAdminPermission {
     @std.Json(rename: "read_all_messages") ReadAllMessages
     @std.Json(rename: "add_remove_members") AddRemoveMembers

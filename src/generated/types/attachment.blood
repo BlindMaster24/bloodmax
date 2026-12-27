@@ -1,7 +1,52 @@
-/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+/// Generated discriminated union from schema/max-api-schema/schema.json. Do not edit by hand.
 namespace bloodmax.types
 
-@derive(std.Json)
-pub struct Attachment {
-    pub type: str,
+pub enum Attachment {
+    PhotoAttachment(PhotoAttachment)
+    VideoAttachment(VideoAttachment)
+    AudioAttachment(AudioAttachment)
+    FileAttachment(FileAttachment)
+    StickerAttachment(StickerAttachment)
+    ContactAttachment(ContactAttachment)
+    InlineKeyboardAttachment(InlineKeyboardAttachment)
+    ShareAttachment(ShareAttachment)
+    LocationAttachment(LocationAttachment)
+}
+
+impl std.Json for Attachment {
+    fn to_json(x: Self, mut out: [u8], mut at: u64) {
+        match x {
+            .PhotoAttachment(v) => std.Json.to_json(v, mut out, mut at)
+            .VideoAttachment(v) => std.Json.to_json(v, mut out, mut at)
+            .AudioAttachment(v) => std.Json.to_json(v, mut out, mut at)
+            .FileAttachment(v) => std.Json.to_json(v, mut out, mut at)
+            .StickerAttachment(v) => std.Json.to_json(v, mut out, mut at)
+            .ContactAttachment(v) => std.Json.to_json(v, mut out, mut at)
+            .InlineKeyboardAttachment(v) => std.Json.to_json(v, mut out, mut at)
+            .ShareAttachment(v) => std.Json.to_json(v, mut out, mut at)
+            .LocationAttachment(v) => std.Json.to_json(v, mut out, mut at)
+        }
+    }
+    fn from_json(bytes: [u8], mut at: u64) -> Attachment fails { std.json.Bad } {
+        std.Json.from_json_at<Attachment>(bytes, mut at, 0u64)?
+    }
+    fn from_json_at(bytes: [u8], mut at: u64, depth: u64) -> Attachment fails { std.json.Bad } {
+        let start = at
+        let peek: std.json.Value = std.Json.from_json(bytes, mut at)?
+        at = start
+        let tag = json_tag(peek, "type")
+        if tag == "image" { return .PhotoAttachment(std.Json.from_json_at<PhotoAttachment>(bytes, mut at, depth)?) }
+        if tag == "video" { return .VideoAttachment(std.Json.from_json_at<VideoAttachment>(bytes, mut at, depth)?) }
+        if tag == "audio" { return .AudioAttachment(std.Json.from_json_at<AudioAttachment>(bytes, mut at, depth)?) }
+        if tag == "file" { return .FileAttachment(std.Json.from_json_at<FileAttachment>(bytes, mut at, depth)?) }
+        if tag == "sticker" { return .StickerAttachment(std.Json.from_json_at<StickerAttachment>(bytes, mut at, depth)?) }
+        if tag == "contact" { return .ContactAttachment(std.Json.from_json_at<ContactAttachment>(bytes, mut at, depth)?) }
+        if tag == "inline_keyboard" { return .InlineKeyboardAttachment(std.Json.from_json_at<InlineKeyboardAttachment>(bytes, mut at, depth)?) }
+        if tag == "share" { return .ShareAttachment(std.Json.from_json_at<ShareAttachment>(bytes, mut at, depth)?) }
+        if tag == "location" { return .LocationAttachment(std.Json.from_json_at<LocationAttachment>(bytes, mut at, depth)?) }
+        fail union_bad(start, "Attachment")
+    }
+    fn absent() -> Attachment fails { std.json.Bad } {
+        fail union_absent("Attachment")
+    }
 }

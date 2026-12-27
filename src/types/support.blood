@@ -1,0 +1,21 @@
+/// Handwritten helpers shared by generated union codecs.
+namespace bloodmax.types
+
+priv fn json_field(v: std.json.Value, key: str) -> Option<std.json.Value> {
+    try { .Some(v.get(key)?) } catch { std.NotFound { .. } => .None }
+}
+
+priv fn union_bad(at: u64, expected: str) -> std.json.Bad {
+    std.json.Bad { at: at, field: .None, expected: expected.clone(), found: std.json.Token.Other }
+}
+
+priv fn union_absent(expected: str) -> std.json.Bad {
+    std.json.Bad { at: 0u64, field: .None, expected: expected.clone(), found: std.json.Token.Missing }
+}
+
+priv fn json_tag(v: std.json.Value, key: str) -> str {
+    match json_field(v, key) {
+        .Some(x) => x.as_str() ?? "",
+        .None => ""
+    }
+}

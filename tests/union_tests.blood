@@ -1,0 +1,29 @@
+namespace bloodmax.tests
+
+test "MAX discriminated Attachment union decodes and encodes" {
+    let a = std.json.decode<bloodmax.types.Attachment>(r#"{"type":"image","payload":{"photo_id":7,"token":"t","url":"https://u"}}"#)?
+    let ok = match a.clone() {
+        .PhotoAttachment(v) => v.payload.photo_id == 7i64 && v.payload.token == "t",
+        _ => false,
+    }
+    assert ok
+    let enc = std.json.encode(a)
+    assert enc.contains("\"type\":\"image\"") && enc.contains("\"photo_id\":7")
+}
+
+test "MAX AttachmentRequest union with inline keyboard buttons" {
+    let json = r#"{"type":"inline_keyboard","payload":{"buttons":[[{"type":"callback","text":"Go","payload":"go:1"}]]}}"#
+    let req = std.json.decode<bloodmax.types.AttachmentRequest>(json)?
+    let ok = match req.clone() {
+        .InlineKeyboardAttachmentRequest(v) => {
+            match v.payload.buttons[0u64][0u64].clone() {
+                .CallbackButton(b) => b.text == "Go" && b.payload == "go:1",
+                _ => false,
+            }
+        }
+        _ => false,
+    }
+    assert ok
+    let enc = std.json.encode(req)
+    assert enc.contains("\"type\":\"inline_keyboard\"") && enc.contains("\"text\":\"Go\"")
+}

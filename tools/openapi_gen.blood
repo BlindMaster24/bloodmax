@@ -249,7 +249,7 @@ priv fn emit_enum(name: str, s: std.json.Value) needs { std.sys.Fs } fails { std
     let b = std.bytes.Bytes.new()
     b.push_str("/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.\n")
     b.push_str("namespace bloodmax.types\n\n")
-    b.push_str("@derive(std.Json, std.Eq, Copy)\npub enum ")
+    b.push_str("@derive(std.Json, std.Eq, Copy, std.Show)\npub enum ")
     b.push_str(name)
     b.push_str(" {\n")
     for j in 0..items.len() {
@@ -449,24 +449,341 @@ pub fn generate_all() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoErro
     let schemas = Map.new<str, std.json.Value>()
     for i in 0..schema_pairs.len() { schemas.insert(schema_pairs[i].0.clone(), schema_pairs[i].1.clone()) }
     let aliases = build_aliases(schema_pairs.clone())
+    let disc = build_discriminators(schema_pairs.clone())
     let struct_count: u64 = 0u64
     let enum_count: u64 = 0u64
     for i in 0..schema_pairs.len() {
         let name = schema_pairs[i].0.clone()
         let s = schema_pairs[i].1.clone()
         if aliases.lookup(name.clone()).is_some() { continue }
-        if opt_get(s.clone(), "enum").is_some() {
-            enum_count += 1u64
-            emit_enum(name, s)?
-        } else {
-            struct_count += 1u64
-            emit_struct(name, schemas, aliases)?
+        match disc.lookup(name.clone()) {
+            .Some(info) => {
+                emit_union(name, info)?
+            }
+            .None => {
+                if opt_get(s.clone(), "enum").is_some() {
+                    enum_count += 1u64
+                    emit_enum(name, s)?
+                } else {
+                    struct_count += 1u64
+                    emit_struct(name, schemas, aliases)?
+                }
+            }
         }
     }
-    let ops = emit_methods(doc, aliases)?
-    std.sys.Stdio.write_out("openapi_gen: schemas=${schema_pairs.len()} structs=${struct_count} enums=${enum_count} ops=${ops}\n")?
+    let ops = emit_methods(doc.clone(), aliases)?
+    let enum_names = Map.new<str, bool>()
+    for i in 0..schema_pairs.len() {
+        let ename = schema_pairs[i].0.clone()
+        let es = schema_pairs[i].1.clone()
+        if opt_get(es.clone(), "enum").is_some() && opt_str(es, "type") == "string" { enum_names.insert(ename, true) }
+    }
+    let client_methods = emit_client_methods(doc, aliases, enum_names)?
+    std.sys.Stdio.write_out("openapi_gen: schemas=${schema_pairs.len()} structs=${struct_count} enums=${enum_count} ops=${ops} client_methods=${client_methods}\n")?
 }
 
 pub fn main() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad, std.NotFound } {
     generate_all()?
+}
+
+priv fn emit_line(mut b: std.bytes.Bytes, s: str) {
+    b.push_str(s)
+    b.push_byte('\n')
+}
+
+priv fn emit_interp_str(mut b: std.bytes.Bytes, name: str) {
+    b.push_byte('"')
+    b.push_str("$${")
+    b.push_str(name)
+    b.push_byte('}')
+    b.push_byte('"')
+}
+
+priv fn emit_interp_req_str(mut b: std.bytes.Bytes, field_name: str) {
+    b.push_byte('"')
+    b.push_str("$${")
+    b.push_str("req.")
+    b.push_str(field_name)
+    b.push_byte('}')
+    b.push_byte('"')
+}
+
+priv fn emit_path_template(mut b: std.bytes.Bytes, path: str) {
+    let n = path.len()
+    let i: u64 = 0u64
+    while i < n {
+        let c = path.byte(i)
+        if c == '{' {
+            let end: u64 = i + 1u64
+            while end < n && path.byte(end) != '}' { end += 1u64 }
+            if end < n {
+                let pname = path[i + 1u64..end].clone()
+                b.push_str("$${")
+                b.push_str("req.")
+                b.push_str(sanitize_field(pname))
+                b.push_byte('}')
+                i = end + 1u64
+                continue
+            }
+        }
+        if c == '$' { b.push_str("$$") } else { b.push_byte(c) }
+        i += 1u64
+    }
+}
+
+priv fn emit_query_param(mut b: std.bytes.Bytes, pname: str, sname: str, ptype: str, required: bool, is_enum: bool, is_copy: bool) {
+    let vec_i = ptype == "Vec<i64>"
+    let vec_s = ptype == "Vec<str>"
+    let is_bool = ptype == "bool"
+    if required {
+        b.push_str("    params.push((")
+        b.push_byte('"')
+        b.push_str(pname)
+        b.push_byte('"')
+        b.push_str(", ")
+        if vec_i {
+            b.push_str("bloodmax.query_join_i64(req.")
+            b.push_str(sname)
+            b.push_byte(')')
+        } else if vec_s {
+            b.push_str("bloodmax.query_join_str(req.")
+            b.push_str(sname)
+            b.push_byte(')')
+        } else if is_bool {
+            b.push_str("bloodmax.bool_query(req.")
+            b.push_str(sname)
+            b.push_byte(')')
+        } else if is_enum {
+            b.push_str("bloodmax.enum_query(req.")
+            b.push_str(sname)
+            b.push_byte(')')
+        } else {
+            emit_interp_req_str(mut b, sname)
+        }
+        emit_line(mut b, "))")
+    } else {
+        b.push_str("    match req.")
+        b.push_str(sname)
+        if !is_copy { b.push_str(".clone()") }
+        emit_line(mut b, " {")
+        b.push_str("        .Some(v) => params.push((")
+        b.push_byte('"')
+        b.push_str(pname)
+        b.push_byte('"')
+        b.push_str(", ")
+        if vec_i {
+            b.push_str("bloodmax.query_join_i64(v)))")
+        } else if vec_s {
+            b.push_str("bloodmax.query_join_str(v)))")
+        } else if is_bool {
+            b.push_str("bloodmax.bool_query(v)))")
+        } else if is_enum {
+            b.push_str("bloodmax.enum_query(v)))")
+        } else {
+            emit_interp_str(mut b, "v")
+            b.push_str("))")
+        }
+        emit_line(mut b, "")
+        emit_line(mut b, "        .None => {}")
+        emit_line(mut b, "    }")
+    }
+}
+
+priv fn emit_client_methods(doc: std.json.Value, aliases: Map<str, str>, enum_names: Map<str, bool>) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let paths_val = opt_get(doc.clone(), "paths") ?? return 0u64
+    let pairs = object_pairs(paths_val)
+    let b = std.bytes.Bytes.new()
+    emit_line(mut b, "/// Generated typed MAX Bot API client methods. Do not edit by hand.")
+    emit_line(mut b, "namespace bloodmax.api")
+    emit_line(mut b, "")
+    let m_lower: [str; 5] = ["get", "post", "put", "delete", "patch"]
+    let m_upper: [str; 5] = ["GET", "POST", "PUT", "DELETE", "PATCH"]
+    let count: u64 = 0u64
+    for pi in 0..pairs.len() {
+        let path = pairs[pi].0.clone()
+        let item = pairs[pi].1.clone()
+        for mi in 0..5u64 {
+            match opt_get(item, m_lower[mi]) {
+                .Some(op) => {
+                    count += 1u64
+                    let op_id = opt_str(op.clone(), "operationId")
+                    let req_type = "${pascal(op_id)}Request"
+                    let fn_name = snake_case(op_id)
+                    let resp_type: Option<str> = .None
+                    match opt_get(op.clone(), "responses") {
+                        .Some(resps) => match opt_get(resps, "200") {
+                            .Some(resp) => match opt_get(resp, "content") {
+                                .Some(content) => match opt_get(content, "application/json") {
+                                    .Some(j) => match opt_get(j, "schema") {
+                                        .Some(sch) => resp_type = .Some(type_of(sch, aliases)),
+                                        .None => {}
+                                    },
+                                    .None => {}
+                                },
+                                .None => {}
+                            },
+                            .None => {}
+                        },
+                        .None => {}
+                    }
+                    b.push_str("/// ")
+                    b.push_str(m_upper[mi])
+                    b.push_byte(' ')
+                    b.push_str(path)
+                    b.push_str(" -> ")
+                    emit_line(mut b, op_id)
+                    b.push_str("pub fn ")
+                    b.push_str(fn_name)
+                    b.push_str("(c: bloodmax.Client, req: bloodmax.types.")
+                    b.push_str(req_type)
+                    b.push_str(") -> ")
+                    match resp_type {
+                        .Some(rt) => {
+                            b.push_str("bloodmax.types.")
+                            b.push_str(rt)
+                        }
+                        .None => { b.push_str("std.json.Value") }
+                    }
+                    emit_line(mut b, " needs { http.Client } fails { bloodmax.MaxError } {")
+                    b.push_str("    let path = ")
+                    b.push_byte('"')
+                    emit_path_template(mut b, path)
+                    emit_line(mut b, "\"")
+                    emit_line(mut b, "    let params: Vec<(str, str)> = Vec.new()")
+                    match opt_get(op.clone(), "parameters") {
+                        .Some(ps) => match ps {
+                            .List { items } => {
+                                for j in 0..items.len() {
+                                    let p = items[j].clone()
+                                    let loc = opt_str(p.clone(), "in")
+                                    if loc != "query" { continue }
+                                    let pname = opt_str(p.clone(), "name")
+                                    let preq = opt_bool(p.clone(), "required")
+                                    let pty = match opt_get(p.clone(), "schema") {
+                                        .Some(sch) => type_of(sch, aliases),
+                                        .None => "str",
+                                    }
+                                    if pty.contains("std.json.Value") { continue }
+                                    let is_enum_param = false
+                                    match opt_get(p.clone(), "schema") {
+                                        .Some(sch) => match opt_get(sch, "$$ref") {
+                                            .Some(r) => { if enum_names.lookup(ref_name(r.as_str() ?? "")).is_some() { is_enum_param = true } }
+                                            .None => {}
+                                        },
+                                        .None => {}
+                                    }
+                                    let is_copy_param = pty == "i64" || pty == "f64" || pty == "bool" || is_enum_param
+                                    emit_query_param(mut b, pname, sanitize_field(pname), pty, preq, is_enum_param, is_copy_param)
+                                }
+                            }
+                            _ => {}
+                        },
+                        .None => {}
+                    }
+                    if opt_get(op.clone(), "requestBody").is_some() {
+                        let rb = opt_get(op, "requestBody") ?? return count
+                        let body_req = opt_bool(rb, "required")
+                        if body_req {
+                            emit_line(mut b, "    let body_text: Option<str> = Option.Some(std.json.encode(req.body))")
+                        } else {
+                            emit_line(mut b, "    let body_text: Option<str> = match req.body.clone() { .Some(v) => Option.Some(std.json.encode(v)), .None => Option.None }")
+                        }
+                    } else {
+                        emit_line(mut b, "    let body_text: Option<str> = Option.None")
+                    }
+                    b.push_str("    let v = c.send(")
+                    b.push_byte('"')
+                    b.push_str(m_upper[mi])
+                    b.push_str("\", bloodmax.with_query(path, params), body_text)?")
+                    emit_line(mut b, "")
+                    match resp_type {
+                        .Some(rt) => {
+                            b.push_str("    bloodmax.decode_typed<bloodmax.types.")
+                            b.push_str(rt)
+                            emit_line(mut b, ">(v)?")
+                        }
+                        .None => { emit_line(mut b, "    v") }
+                    }
+                    emit_line(mut b, "}")
+                    emit_line(mut b, "")
+                }
+                .None => {}
+            }
+        }
+    }
+    std.sys.write_text("src/generated/client_methods.blood", b.to_str() ?? "")?
+    count
+}
+
+pub struct DiscInfo {
+    pub prop: str
+    pub values: Vec<str>
+    pub types: Vec<str>
+}
+
+pub fn build_discriminators(pairs: Vec<(str, std.json.Value)>) -> Map<str, DiscInfo> {
+    let out = Map.new<str, DiscInfo>()
+    for i in 0..pairs.len() {
+        let name = pairs[i].0.clone()
+        let s = pairs[i].1.clone()
+        match opt_get(s, "discriminator") {
+            .Some(disc) => {
+                let prop = opt_str(disc.clone(), "propertyName")
+                let values: Vec<str> = Vec.new()
+                let types: Vec<str> = Vec.new()
+                match opt_get(disc, "mapping") {
+                    .Some(m) => {
+                        let mp = object_pairs(m)
+                        for j in 0..mp.len() {
+                            values.push(mp[j].0.clone())
+                            types.push(ref_name(mp[j].1.as_str() ?? ""))
+                        }
+                    }
+                    .None => {}
+                }
+                if values.len() > 0u64 { out.insert(name, DiscInfo { prop, values, types }) }
+            }
+            .None => {}
+        }
+    }
+    out
+}
+
+priv fn emit_union(name: str, info: DiscInfo) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let b = std.bytes.Bytes.new()
+    emit_line(mut b, "/// Generated discriminated union from schema/max-api-schema/schema.json. Do not edit by hand.")
+    emit_line(mut b, "namespace bloodmax.types")
+    emit_line(mut b, "")
+    emit_line(mut b, "pub enum ${name} {")
+    for i in 0..info.types.len() {
+        emit_line(mut b, "    ${info.types[i]}(${info.types[i]})")
+    }
+    emit_line(mut b, "}")
+    emit_line(mut b, "")
+    emit_line(mut b, "impl std.Json for ${name} {")
+    emit_line(mut b, "    fn to_json(x: Self, mut out: [u8], mut at: u64) {")
+    emit_line(mut b, "        match x {")
+    for i in 0..info.types.len() {
+        emit_line(mut b, "            .${info.types[i]}(v) => std.Json.to_json(v, mut out, mut at)")
+    }
+    emit_line(mut b, "        }")
+    emit_line(mut b, "    }")
+    emit_line(mut b, "    fn from_json(bytes: [u8], mut at: u64) -> ${name} fails { std.json.Bad } {")
+    emit_line(mut b, "        std.Json.from_json_at<${name}>(bytes, mut at, 0u64)?")
+    emit_line(mut b, "    }")
+    emit_line(mut b, "    fn from_json_at(bytes: [u8], mut at: u64, depth: u64) -> ${name} fails { std.json.Bad } {")
+    emit_line(mut b, "        let start = at")
+    emit_line(mut b, "        let peek: std.json.Value = std.Json.from_json(bytes, mut at)?")
+    emit_line(mut b, "        at = start")
+    emit_line(mut b, "        let tag = json_tag(peek, \"${info.prop}\")")
+    for i in 0..info.values.len() {
+        emit_line(mut b, "        if tag == \"${info.values[i]}\" { return .${info.types[i]}(std.Json.from_json_at<${info.types[i]}>(bytes, mut at, depth)?) }")
+    }
+    emit_line(mut b, "        fail union_bad(start, \"${name}\")")
+    emit_line(mut b, "    }")
+    emit_line(mut b, "    fn absent() -> ${name} fails { std.json.Bad } {")
+    emit_line(mut b, "        fail union_absent(\"${name}\")")
+    emit_line(mut b, "    }")
+    emit_line(mut b, "}")
+    std.sys.write_text("src/generated/types/${snake_case(name)}.blood", b.to_str() ?? "")?
 }

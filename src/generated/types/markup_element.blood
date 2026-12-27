@@ -1,10 +1,55 @@
-/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+/// Generated discriminated union from schema/max-api-schema/schema.json. Do not edit by hand.
 namespace bloodmax.types
 
-@derive(std.Json)
-pub struct MarkupElement {
-    pub type: str,
-    @std.Json(rename: "from")
-    pub from_: i64,
-    pub length: i64,
+pub enum MarkupElement {
+    StrongMarkup(StrongMarkup)
+    EmphasizedMarkup(EmphasizedMarkup)
+    MonospacedMarkup(MonospacedMarkup)
+    LinkMarkup(LinkMarkup)
+    StrikethroughMarkup(StrikethroughMarkup)
+    UnderlineMarkup(UnderlineMarkup)
+    UserMentionMarkup(UserMentionMarkup)
+    HeadingMarkup(HeadingMarkup)
+    HighlightedMarkup(HighlightedMarkup)
+    QuoteMarkup(QuoteMarkup)
+}
+
+impl std.Json for MarkupElement {
+    fn to_json(x: Self, mut out: [u8], mut at: u64) {
+        match x {
+            .StrongMarkup(v) => std.Json.to_json(v, mut out, mut at)
+            .EmphasizedMarkup(v) => std.Json.to_json(v, mut out, mut at)
+            .MonospacedMarkup(v) => std.Json.to_json(v, mut out, mut at)
+            .LinkMarkup(v) => std.Json.to_json(v, mut out, mut at)
+            .StrikethroughMarkup(v) => std.Json.to_json(v, mut out, mut at)
+            .UnderlineMarkup(v) => std.Json.to_json(v, mut out, mut at)
+            .UserMentionMarkup(v) => std.Json.to_json(v, mut out, mut at)
+            .HeadingMarkup(v) => std.Json.to_json(v, mut out, mut at)
+            .HighlightedMarkup(v) => std.Json.to_json(v, mut out, mut at)
+            .QuoteMarkup(v) => std.Json.to_json(v, mut out, mut at)
+        }
+    }
+    fn from_json(bytes: [u8], mut at: u64) -> MarkupElement fails { std.json.Bad } {
+        std.Json.from_json_at<MarkupElement>(bytes, mut at, 0u64)?
+    }
+    fn from_json_at(bytes: [u8], mut at: u64, depth: u64) -> MarkupElement fails { std.json.Bad } {
+        let start = at
+        let peek: std.json.Value = std.Json.from_json(bytes, mut at)?
+        at = start
+        let tag = json_tag(peek, "type")
+        if tag == "strong" { return .StrongMarkup(std.Json.from_json_at<StrongMarkup>(bytes, mut at, depth)?) }
+        if tag == "emphasized" { return .EmphasizedMarkup(std.Json.from_json_at<EmphasizedMarkup>(bytes, mut at, depth)?) }
+        if tag == "monospaced" { return .MonospacedMarkup(std.Json.from_json_at<MonospacedMarkup>(bytes, mut at, depth)?) }
+        if tag == "link" { return .LinkMarkup(std.Json.from_json_at<LinkMarkup>(bytes, mut at, depth)?) }
+        if tag == "strikethrough" { return .StrikethroughMarkup(std.Json.from_json_at<StrikethroughMarkup>(bytes, mut at, depth)?) }
+        if tag == "underline" { return .UnderlineMarkup(std.Json.from_json_at<UnderlineMarkup>(bytes, mut at, depth)?) }
+        if tag == "user_mention" { return .UserMentionMarkup(std.Json.from_json_at<UserMentionMarkup>(bytes, mut at, depth)?) }
+        if tag == "heading" { return .HeadingMarkup(std.Json.from_json_at<HeadingMarkup>(bytes, mut at, depth)?) }
+        if tag == "highlighted" { return .HighlightedMarkup(std.Json.from_json_at<HighlightedMarkup>(bytes, mut at, depth)?) }
+        if tag == "quote" { return .QuoteMarkup(std.Json.from_json_at<QuoteMarkup>(bytes, mut at, depth)?) }
+        fail union_bad(start, "MarkupElement")
+    }
+    fn absent() -> MarkupElement fails { std.json.Bad } {
+        fail union_absent("MarkupElement")
+    }
 }

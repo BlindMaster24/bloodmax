@@ -1,8 +1,46 @@
-/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+/// Generated discriminated union from schema/max-api-schema/schema.json. Do not edit by hand.
 namespace bloodmax.types
 
-@derive(std.Json)
-pub struct Button {
-    pub type: str,
-    pub text: str,
+pub enum Button {
+    CallbackButton(CallbackButton)
+    LinkButton(LinkButton)
+    RequestGeoLocationButton(RequestGeoLocationButton)
+    RequestContactButton(RequestContactButton)
+    MessageButton(MessageButton)
+    OpenAppButton(OpenAppButton)
+    ClipboardButton(ClipboardButton)
+}
+
+impl std.Json for Button {
+    fn to_json(x: Self, mut out: [u8], mut at: u64) {
+        match x {
+            .CallbackButton(v) => std.Json.to_json(v, mut out, mut at)
+            .LinkButton(v) => std.Json.to_json(v, mut out, mut at)
+            .RequestGeoLocationButton(v) => std.Json.to_json(v, mut out, mut at)
+            .RequestContactButton(v) => std.Json.to_json(v, mut out, mut at)
+            .MessageButton(v) => std.Json.to_json(v, mut out, mut at)
+            .OpenAppButton(v) => std.Json.to_json(v, mut out, mut at)
+            .ClipboardButton(v) => std.Json.to_json(v, mut out, mut at)
+        }
+    }
+    fn from_json(bytes: [u8], mut at: u64) -> Button fails { std.json.Bad } {
+        std.Json.from_json_at<Button>(bytes, mut at, 0u64)?
+    }
+    fn from_json_at(bytes: [u8], mut at: u64, depth: u64) -> Button fails { std.json.Bad } {
+        let start = at
+        let peek: std.json.Value = std.Json.from_json(bytes, mut at)?
+        at = start
+        let tag = json_tag(peek, "type")
+        if tag == "callback" { return .CallbackButton(std.Json.from_json_at<CallbackButton>(bytes, mut at, depth)?) }
+        if tag == "link" { return .LinkButton(std.Json.from_json_at<LinkButton>(bytes, mut at, depth)?) }
+        if tag == "request_geo_location" { return .RequestGeoLocationButton(std.Json.from_json_at<RequestGeoLocationButton>(bytes, mut at, depth)?) }
+        if tag == "request_contact" { return .RequestContactButton(std.Json.from_json_at<RequestContactButton>(bytes, mut at, depth)?) }
+        if tag == "message" { return .MessageButton(std.Json.from_json_at<MessageButton>(bytes, mut at, depth)?) }
+        if tag == "open_app" { return .OpenAppButton(std.Json.from_json_at<OpenAppButton>(bytes, mut at, depth)?) }
+        if tag == "clipboard" { return .ClipboardButton(std.Json.from_json_at<ClipboardButton>(bytes, mut at, depth)?) }
+        fail union_bad(start, "Button")
+    }
+    fn absent() -> Button fails { std.json.Bad } {
+        fail union_absent("Button")
+    }
 }

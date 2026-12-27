@@ -1,8 +1,82 @@
-/// Generated from schema/max-api-schema/schema.json. Do not edit by hand.
+/// Generated discriminated union from schema/max-api-schema/schema.json. Do not edit by hand.
 namespace bloodmax.types
 
-@derive(std.Json)
-pub struct Update {
-    pub update_type: str,
-    pub timestamp: i64,
+pub enum Update {
+    MessageCreatedUpdate(MessageCreatedUpdate)
+    MessageCallbackUpdate(MessageCallbackUpdate)
+    MessageEditedUpdate(MessageEditedUpdate)
+    MessageRemovedUpdate(MessageRemovedUpdate)
+    CommentCreatedUpdate(CommentCreatedUpdate)
+    CommentEditedUpdate(CommentEditedUpdate)
+    CommentRemovedUpdate(CommentRemovedUpdate)
+    BotAddedToChatUpdate(BotAddedToChatUpdate)
+    BotRemovedFromChatUpdate(BotRemovedFromChatUpdate)
+    UserAddedToChatUpdate(UserAddedToChatUpdate)
+    UserRemovedFromChatUpdate(UserRemovedFromChatUpdate)
+    BotStartedUpdate(BotStartedUpdate)
+    BotStoppedUpdate(BotStoppedUpdate)
+    DialogClearedUpdate(DialogClearedUpdate)
+    DialogRemovedUpdate(DialogRemovedUpdate)
+    DialogMutedUpdate(DialogMutedUpdate)
+    DialogUnmutedUpdate(DialogUnmutedUpdate)
+    ChatTitleChangedUpdate(ChatTitleChangedUpdate)
+    BotAdminPermissionsChangedUpdate(BotAdminPermissionsChangedUpdate)
+}
+
+impl std.Json for Update {
+    fn to_json(x: Self, mut out: [u8], mut at: u64) {
+        match x {
+            .MessageCreatedUpdate(v) => std.Json.to_json(v, mut out, mut at)
+            .MessageCallbackUpdate(v) => std.Json.to_json(v, mut out, mut at)
+            .MessageEditedUpdate(v) => std.Json.to_json(v, mut out, mut at)
+            .MessageRemovedUpdate(v) => std.Json.to_json(v, mut out, mut at)
+            .CommentCreatedUpdate(v) => std.Json.to_json(v, mut out, mut at)
+            .CommentEditedUpdate(v) => std.Json.to_json(v, mut out, mut at)
+            .CommentRemovedUpdate(v) => std.Json.to_json(v, mut out, mut at)
+            .BotAddedToChatUpdate(v) => std.Json.to_json(v, mut out, mut at)
+            .BotRemovedFromChatUpdate(v) => std.Json.to_json(v, mut out, mut at)
+            .UserAddedToChatUpdate(v) => std.Json.to_json(v, mut out, mut at)
+            .UserRemovedFromChatUpdate(v) => std.Json.to_json(v, mut out, mut at)
+            .BotStartedUpdate(v) => std.Json.to_json(v, mut out, mut at)
+            .BotStoppedUpdate(v) => std.Json.to_json(v, mut out, mut at)
+            .DialogClearedUpdate(v) => std.Json.to_json(v, mut out, mut at)
+            .DialogRemovedUpdate(v) => std.Json.to_json(v, mut out, mut at)
+            .DialogMutedUpdate(v) => std.Json.to_json(v, mut out, mut at)
+            .DialogUnmutedUpdate(v) => std.Json.to_json(v, mut out, mut at)
+            .ChatTitleChangedUpdate(v) => std.Json.to_json(v, mut out, mut at)
+            .BotAdminPermissionsChangedUpdate(v) => std.Json.to_json(v, mut out, mut at)
+        }
+    }
+    fn from_json(bytes: [u8], mut at: u64) -> Update fails { std.json.Bad } {
+        std.Json.from_json_at<Update>(bytes, mut at, 0u64)?
+    }
+    fn from_json_at(bytes: [u8], mut at: u64, depth: u64) -> Update fails { std.json.Bad } {
+        let start = at
+        let peek: std.json.Value = std.Json.from_json(bytes, mut at)?
+        at = start
+        let tag = json_tag(peek, "update_type")
+        if tag == "message_created" { return .MessageCreatedUpdate(std.Json.from_json_at<MessageCreatedUpdate>(bytes, mut at, depth)?) }
+        if tag == "message_callback" { return .MessageCallbackUpdate(std.Json.from_json_at<MessageCallbackUpdate>(bytes, mut at, depth)?) }
+        if tag == "message_edited" { return .MessageEditedUpdate(std.Json.from_json_at<MessageEditedUpdate>(bytes, mut at, depth)?) }
+        if tag == "message_removed" { return .MessageRemovedUpdate(std.Json.from_json_at<MessageRemovedUpdate>(bytes, mut at, depth)?) }
+        if tag == "comment_created" { return .CommentCreatedUpdate(std.Json.from_json_at<CommentCreatedUpdate>(bytes, mut at, depth)?) }
+        if tag == "comment_edited" { return .CommentEditedUpdate(std.Json.from_json_at<CommentEditedUpdate>(bytes, mut at, depth)?) }
+        if tag == "comment_removed" { return .CommentRemovedUpdate(std.Json.from_json_at<CommentRemovedUpdate>(bytes, mut at, depth)?) }
+        if tag == "bot_added" { return .BotAddedToChatUpdate(std.Json.from_json_at<BotAddedToChatUpdate>(bytes, mut at, depth)?) }
+        if tag == "bot_removed" { return .BotRemovedFromChatUpdate(std.Json.from_json_at<BotRemovedFromChatUpdate>(bytes, mut at, depth)?) }
+        if tag == "user_added" { return .UserAddedToChatUpdate(std.Json.from_json_at<UserAddedToChatUpdate>(bytes, mut at, depth)?) }
+        if tag == "user_removed" { return .UserRemovedFromChatUpdate(std.Json.from_json_at<UserRemovedFromChatUpdate>(bytes, mut at, depth)?) }
+        if tag == "bot_started" { return .BotStartedUpdate(std.Json.from_json_at<BotStartedUpdate>(bytes, mut at, depth)?) }
+        if tag == "bot_stopped" { return .BotStoppedUpdate(std.Json.from_json_at<BotStoppedUpdate>(bytes, mut at, depth)?) }
+        if tag == "dialog_cleared" { return .DialogClearedUpdate(std.Json.from_json_at<DialogClearedUpdate>(bytes, mut at, depth)?) }
+        if tag == "dialog_removed" { return .DialogRemovedUpdate(std.Json.from_json_at<DialogRemovedUpdate>(bytes, mut at, depth)?) }
+        if tag == "dialog_muted" { return .DialogMutedUpdate(std.Json.from_json_at<DialogMutedUpdate>(bytes, mut at, depth)?) }
+        if tag == "dialog_unmuted" { return .DialogUnmutedUpdate(std.Json.from_json_at<DialogUnmutedUpdate>(bytes, mut at, depth)?) }
+        if tag == "chat_title_changed" { return .ChatTitleChangedUpdate(std.Json.from_json_at<ChatTitleChangedUpdate>(bytes, mut at, depth)?) }
+        if tag == "bot_admin_permissions_changed" { return .BotAdminPermissionsChangedUpdate(std.Json.from_json_at<BotAdminPermissionsChangedUpdate>(bytes, mut at, depth)?) }
+        fail union_bad(start, "Update")
+    }
+    fn absent() -> Update fails { std.json.Bad } {
+        fail union_absent("Update")
+    }
 }

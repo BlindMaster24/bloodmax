@@ -1,0 +1,396 @@
+/// Generated typed MAX Bot API client methods. Do not edit by hand.
+namespace bloodmax.api
+
+/// GET /me -> getMyInfo
+pub fn get_my_info(c: bloodmax.Client, req: bloodmax.types.GetMyInfoRequest) -> bloodmax.types.BotInfo needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/me"
+    let params: Vec<(str, str)> = Vec.new()
+    let body_text: Option<str> = Option.None
+    let v = c.send("GET", bloodmax.with_query(path, params), body_text)?
+    bloodmax.decode_typed<bloodmax.types.BotInfo>(v)?
+}
+
+/// PATCH /me/commands -> editMyCommands
+pub fn edit_my_commands(c: bloodmax.Client, req: bloodmax.types.EditMyCommandsRequest) -> bloodmax.types.BotCommandsInfo needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/me/commands"
+    let params: Vec<(str, str)> = Vec.new()
+    let body_text: Option<str> = Option.Some(std.json.encode(req.body))
+    let v = c.send("PATCH", bloodmax.with_query(path, params), body_text)?
+    bloodmax.decode_typed<bloodmax.types.BotCommandsInfo>(v)?
+}
+
+/// GET /chats/{chatId} -> getChat
+pub fn get_chat(c: bloodmax.Client, req: bloodmax.types.GetChatRequest) -> bloodmax.types.Chat needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/chats/${req.chatId}"
+    let params: Vec<(str, str)> = Vec.new()
+    let body_text: Option<str> = Option.None
+    let v = c.send("GET", bloodmax.with_query(path, params), body_text)?
+    bloodmax.decode_typed<bloodmax.types.Chat>(v)?
+}
+
+/// PATCH /chats/{chatId} -> editChat
+pub fn edit_chat(c: bloodmax.Client, req: bloodmax.types.EditChatRequest) -> bloodmax.types.Chat needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/chats/${req.chatId}"
+    let params: Vec<(str, str)> = Vec.new()
+    let body_text: Option<str> = Option.Some(std.json.encode(req.body))
+    let v = c.send("PATCH", bloodmax.with_query(path, params), body_text)?
+    bloodmax.decode_typed<bloodmax.types.Chat>(v)?
+}
+
+/// POST /chats/{chatId}/actions -> sendAction
+pub fn send_action(c: bloodmax.Client, req: bloodmax.types.SendActionRequest) -> std.json.Value needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/chats/${req.chatId}/actions"
+    let params: Vec<(str, str)> = Vec.new()
+    let body_text: Option<str> = Option.Some(std.json.encode(req.body))
+    let v = c.send("POST", bloodmax.with_query(path, params), body_text)?
+    v
+}
+
+/// GET /chats/{chatId}/pin -> getPinnedMessage
+pub fn get_pinned_message(c: bloodmax.Client, req: bloodmax.types.GetPinnedMessageRequest) -> bloodmax.types.GetPinnedMessageResult needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/chats/${req.chatId}/pin"
+    let params: Vec<(str, str)> = Vec.new()
+    let body_text: Option<str> = Option.None
+    let v = c.send("GET", bloodmax.with_query(path, params), body_text)?
+    bloodmax.decode_typed<bloodmax.types.GetPinnedMessageResult>(v)?
+}
+
+/// PUT /chats/{chatId}/pin -> pinMessage
+pub fn pin_message(c: bloodmax.Client, req: bloodmax.types.PinMessageRequest) -> std.json.Value needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/chats/${req.chatId}/pin"
+    let params: Vec<(str, str)> = Vec.new()
+    let body_text: Option<str> = Option.Some(std.json.encode(req.body))
+    let v = c.send("PUT", bloodmax.with_query(path, params), body_text)?
+    v
+}
+
+/// DELETE /chats/{chatId}/pin -> unpinMessage
+pub fn unpin_message(c: bloodmax.Client, req: bloodmax.types.UnpinMessageRequest) -> std.json.Value needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/chats/${req.chatId}/pin"
+    let params: Vec<(str, str)> = Vec.new()
+    let body_text: Option<str> = Option.None
+    let v = c.send("DELETE", bloodmax.with_query(path, params), body_text)?
+    v
+}
+
+/// GET /chats/{chatId}/members/me -> getMembership
+pub fn get_membership(c: bloodmax.Client, req: bloodmax.types.GetMembershipRequest) -> bloodmax.types.ChatMember needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/chats/${req.chatId}/members/me"
+    let params: Vec<(str, str)> = Vec.new()
+    let body_text: Option<str> = Option.None
+    let v = c.send("GET", bloodmax.with_query(path, params), body_text)?
+    bloodmax.decode_typed<bloodmax.types.ChatMember>(v)?
+}
+
+/// DELETE /chats/{chatId}/members/me -> leaveChat
+pub fn leave_chat(c: bloodmax.Client, req: bloodmax.types.LeaveChatRequest) -> std.json.Value needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/chats/${req.chatId}/members/me"
+    let params: Vec<(str, str)> = Vec.new()
+    let body_text: Option<str> = Option.None
+    let v = c.send("DELETE", bloodmax.with_query(path, params), body_text)?
+    v
+}
+
+/// GET /chats/{chatId}/members/admins -> getAdmins
+pub fn get_admins(c: bloodmax.Client, req: bloodmax.types.GetAdminsRequest) -> bloodmax.types.ChatMembersList needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/chats/${req.chatId}/members/admins"
+    let params: Vec<(str, str)> = Vec.new()
+    let body_text: Option<str> = Option.None
+    let v = c.send("GET", bloodmax.with_query(path, params), body_text)?
+    bloodmax.decode_typed<bloodmax.types.ChatMembersList>(v)?
+}
+
+/// POST /chats/{chatId}/members/admins -> postAdmins
+pub fn post_admins(c: bloodmax.Client, req: bloodmax.types.PostAdminsRequest) -> std.json.Value needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/chats/${req.chatId}/members/admins"
+    let params: Vec<(str, str)> = Vec.new()
+    let body_text: Option<str> = Option.Some(std.json.encode(req.body))
+    let v = c.send("POST", bloodmax.with_query(path, params), body_text)?
+    v
+}
+
+/// DELETE /chats/{chatId}/members/admins/{userId} -> deleteAdmins
+pub fn delete_admins(c: bloodmax.Client, req: bloodmax.types.DeleteAdminsRequest) -> std.json.Value needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/chats/${req.chatId}/members/admins/${req.userId}"
+    let params: Vec<(str, str)> = Vec.new()
+    let body_text: Option<str> = Option.None
+    let v = c.send("DELETE", bloodmax.with_query(path, params), body_text)?
+    v
+}
+
+/// GET /chats/{chatId}/members -> getMembers
+pub fn get_members(c: bloodmax.Client, req: bloodmax.types.GetMembersRequest) -> bloodmax.types.ChatMembersList needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/chats/${req.chatId}/members"
+    let params: Vec<(str, str)> = Vec.new()
+    match req.user_ids.clone() {
+        .Some(v) => params.push(("user_ids", bloodmax.query_join_i64(v)))
+        .None => {}
+    }
+    match req.marker {
+        .Some(v) => params.push(("marker", "${v}"))
+        .None => {}
+    }
+    match req.count {
+        .Some(v) => params.push(("count", "${v}"))
+        .None => {}
+    }
+    let body_text: Option<str> = Option.None
+    let v = c.send("GET", bloodmax.with_query(path, params), body_text)?
+    bloodmax.decode_typed<bloodmax.types.ChatMembersList>(v)?
+}
+
+/// POST /chats/{chatId}/members -> addMembers
+pub fn add_members(c: bloodmax.Client, req: bloodmax.types.AddMembersRequest) -> bloodmax.types.ModifyMembersResult needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/chats/${req.chatId}/members"
+    let params: Vec<(str, str)> = Vec.new()
+    let body_text: Option<str> = Option.Some(std.json.encode(req.body))
+    let v = c.send("POST", bloodmax.with_query(path, params), body_text)?
+    bloodmax.decode_typed<bloodmax.types.ModifyMembersResult>(v)?
+}
+
+/// DELETE /chats/{chatId}/members -> removeMember
+pub fn remove_member(c: bloodmax.Client, req: bloodmax.types.RemoveMemberRequest) -> std.json.Value needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/chats/${req.chatId}/members"
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("user_id", "${req.user_id}"))
+    match req.block {
+        .Some(v) => params.push(("block", bloodmax.bool_query(v)))
+        .None => {}
+    }
+    let body_text: Option<str> = Option.None
+    let v = c.send("DELETE", bloodmax.with_query(path, params), body_text)?
+    v
+}
+
+/// GET /subscriptions -> getSubscriptions
+pub fn get_subscriptions(c: bloodmax.Client, req: bloodmax.types.GetSubscriptionsRequest) -> bloodmax.types.GetSubscriptionsResult needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/subscriptions"
+    let params: Vec<(str, str)> = Vec.new()
+    let body_text: Option<str> = Option.None
+    let v = c.send("GET", bloodmax.with_query(path, params), body_text)?
+    bloodmax.decode_typed<bloodmax.types.GetSubscriptionsResult>(v)?
+}
+
+/// POST /subscriptions -> subscribe
+pub fn subscribe(c: bloodmax.Client, req: bloodmax.types.SubscribeRequest) -> std.json.Value needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/subscriptions"
+    let params: Vec<(str, str)> = Vec.new()
+    let body_text: Option<str> = Option.Some(std.json.encode(req.body))
+    let v = c.send("POST", bloodmax.with_query(path, params), body_text)?
+    v
+}
+
+/// DELETE /subscriptions -> unsubscribe
+pub fn unsubscribe(c: bloodmax.Client, req: bloodmax.types.UnsubscribeRequest) -> std.json.Value needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/subscriptions"
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("url", "${req.url}"))
+    let body_text: Option<str> = Option.None
+    let v = c.send("DELETE", bloodmax.with_query(path, params), body_text)?
+    v
+}
+
+/// POST /uploads -> getUploadUrl
+pub fn get_upload_url(c: bloodmax.Client, req: bloodmax.types.GetUploadUrlRequest) -> bloodmax.types.UploadEndpoint needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/uploads"
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("type", bloodmax.enum_query(req.type)))
+    let body_text: Option<str> = Option.None
+    let v = c.send("POST", bloodmax.with_query(path, params), body_text)?
+    bloodmax.decode_typed<bloodmax.types.UploadEndpoint>(v)?
+}
+
+/// GET /messages -> getMessages
+pub fn get_messages(c: bloodmax.Client, req: bloodmax.types.GetMessagesRequest) -> bloodmax.types.MessageList needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/messages"
+    let params: Vec<(str, str)> = Vec.new()
+    match req.chat_id {
+        .Some(v) => params.push(("chat_id", "${v}"))
+        .None => {}
+    }
+    match req.from_ {
+        .Some(v) => params.push(("from", "${v}"))
+        .None => {}
+    }
+    match req.to {
+        .Some(v) => params.push(("to", "${v}"))
+        .None => {}
+    }
+    match req.before {
+        .Some(v) => params.push(("before", "${v}"))
+        .None => {}
+    }
+    match req.after {
+        .Some(v) => params.push(("after", "${v}"))
+        .None => {}
+    }
+    match req.count {
+        .Some(v) => params.push(("count", "${v}"))
+        .None => {}
+    }
+    let body_text: Option<str> = Option.None
+    let v = c.send("GET", bloodmax.with_query(path, params), body_text)?
+    bloodmax.decode_typed<bloodmax.types.MessageList>(v)?
+}
+
+/// POST /messages -> sendMessage
+pub fn send_message(c: bloodmax.Client, req: bloodmax.types.SendMessageRequest) -> bloodmax.types.SendMessageResult needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/messages"
+    let params: Vec<(str, str)> = Vec.new()
+    match req.user_id {
+        .Some(v) => params.push(("user_id", "${v}"))
+        .None => {}
+    }
+    match req.chat_id {
+        .Some(v) => params.push(("chat_id", "${v}"))
+        .None => {}
+    }
+    match req.disable_link_preview {
+        .Some(v) => params.push(("disable_link_preview", bloodmax.bool_query(v)))
+        .None => {}
+    }
+    let body_text: Option<str> = Option.Some(std.json.encode(req.body))
+    let v = c.send("POST", bloodmax.with_query(path, params), body_text)?
+    bloodmax.decode_typed<bloodmax.types.SendMessageResult>(v)?
+}
+
+/// PUT /messages -> editMessage
+pub fn edit_message(c: bloodmax.Client, req: bloodmax.types.EditMessageRequest) -> std.json.Value needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/messages"
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("message_id", "${req.message_id}"))
+    let body_text: Option<str> = Option.Some(std.json.encode(req.body))
+    let v = c.send("PUT", bloodmax.with_query(path, params), body_text)?
+    v
+}
+
+/// DELETE /messages -> deleteMessage
+pub fn delete_message(c: bloodmax.Client, req: bloodmax.types.DeleteMessageRequest) -> std.json.Value needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/messages"
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("message_id", "${req.message_id}"))
+    let body_text: Option<str> = Option.None
+    let v = c.send("DELETE", bloodmax.with_query(path, params), body_text)?
+    v
+}
+
+/// GET /messages/{messageId} -> getMessageById
+pub fn get_message_by_id(c: bloodmax.Client, req: bloodmax.types.GetMessageByIdRequest) -> bloodmax.types.Message needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/messages/${req.messageId}"
+    let params: Vec<(str, str)> = Vec.new()
+    let body_text: Option<str> = Option.None
+    let v = c.send("GET", bloodmax.with_query(path, params), body_text)?
+    bloodmax.decode_typed<bloodmax.types.Message>(v)?
+}
+
+/// GET /messages/{messageId}/comments -> getComments
+pub fn get_comments(c: bloodmax.Client, req: bloodmax.types.GetCommentsRequest) -> bloodmax.types.CommentMessageList needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/messages/${req.messageId}/comments"
+    let params: Vec<(str, str)> = Vec.new()
+    match req.before {
+        .Some(v) => params.push(("before", "${v}"))
+        .None => {}
+    }
+    match req.after {
+        .Some(v) => params.push(("after", "${v}"))
+        .None => {}
+    }
+    match req.count {
+        .Some(v) => params.push(("count", "${v}"))
+        .None => {}
+    }
+    let body_text: Option<str> = Option.None
+    let v = c.send("GET", bloodmax.with_query(path, params), body_text)?
+    bloodmax.decode_typed<bloodmax.types.CommentMessageList>(v)?
+}
+
+/// POST /messages/{messageId}/comments -> sendComment
+pub fn send_comment(c: bloodmax.Client, req: bloodmax.types.SendCommentRequest) -> bloodmax.types.SendCommentResult needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/messages/${req.messageId}/comments"
+    let params: Vec<(str, str)> = Vec.new()
+    match req.disable_link_preview {
+        .Some(v) => params.push(("disable_link_preview", bloodmax.bool_query(v)))
+        .None => {}
+    }
+    let body_text: Option<str> = Option.Some(std.json.encode(req.body))
+    let v = c.send("POST", bloodmax.with_query(path, params), body_text)?
+    bloodmax.decode_typed<bloodmax.types.SendCommentResult>(v)?
+}
+
+/// PUT /messages/{messageId}/comments -> editComment
+pub fn edit_comment(c: bloodmax.Client, req: bloodmax.types.EditCommentRequest) -> std.json.Value needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/messages/${req.messageId}/comments"
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("comment_id", "${req.comment_id}"))
+    let body_text: Option<str> = Option.Some(std.json.encode(req.body))
+    let v = c.send("PUT", bloodmax.with_query(path, params), body_text)?
+    v
+}
+
+/// DELETE /messages/{messageId}/comments -> deleteComment
+pub fn delete_comment(c: bloodmax.Client, req: bloodmax.types.DeleteCommentRequest) -> std.json.Value needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/messages/${req.messageId}/comments"
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("comment_id", "${req.comment_id}"))
+    let body_text: Option<str> = Option.None
+    let v = c.send("DELETE", bloodmax.with_query(path, params), body_text)?
+    v
+}
+
+/// GET /messages/{messageId}/comments/{commentId} -> getCommentById
+pub fn get_comment_by_id(c: bloodmax.Client, req: bloodmax.types.GetCommentByIdRequest) -> bloodmax.types.CommentMessage needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/messages/${req.messageId}/comments/${req.commentId}"
+    let params: Vec<(str, str)> = Vec.new()
+    let body_text: Option<str> = Option.None
+    let v = c.send("GET", bloodmax.with_query(path, params), body_text)?
+    bloodmax.decode_typed<bloodmax.types.CommentMessage>(v)?
+}
+
+/// GET /videos/{videoToken} -> getVideoAttachmentDetails
+pub fn get_video_attachment_details(c: bloodmax.Client, req: bloodmax.types.GetVideoAttachmentDetailsRequest) -> bloodmax.types.VideoAttachmentDetails needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/videos/${req.videoToken}"
+    let params: Vec<(str, str)> = Vec.new()
+    let body_text: Option<str> = Option.None
+    let v = c.send("GET", bloodmax.with_query(path, params), body_text)?
+    bloodmax.decode_typed<bloodmax.types.VideoAttachmentDetails>(v)?
+}
+
+/// POST /answers -> answerOnCallback
+pub fn answer_on_callback(c: bloodmax.Client, req: bloodmax.types.AnswerOnCallbackRequest) -> std.json.Value needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/answers"
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("callback_id", "${req.callback_id}"))
+    match req.disable_link_preview {
+        .Some(v) => params.push(("disable_link_preview", bloodmax.bool_query(v)))
+        .None => {}
+    }
+    let body_text: Option<str> = Option.Some(std.json.encode(req.body))
+    let v = c.send("POST", bloodmax.with_query(path, params), body_text)?
+    v
+}
+
+/// GET /updates -> getUpdates
+pub fn get_updates(c: bloodmax.Client, req: bloodmax.types.GetUpdatesRequest) -> bloodmax.types.UpdateList needs { http.Client } fails { bloodmax.MaxError } {
+    let path = "/updates"
+    let params: Vec<(str, str)> = Vec.new()
+    match req.limit {
+        .Some(v) => params.push(("limit", "${v}"))
+        .None => {}
+    }
+    match req.timeout {
+        .Some(v) => params.push(("timeout", "${v}"))
+        .None => {}
+    }
+    match req.marker {
+        .Some(v) => params.push(("marker", "${v}"))
+        .None => {}
+    }
+    match req.types.clone() {
+        .Some(v) => params.push(("types", bloodmax.query_join_str(v)))
+        .None => {}
+    }
+    let body_text: Option<str> = Option.None
+    let v = c.send("GET", bloodmax.with_query(path, params), body_text)?
+    bloodmax.decode_typed<bloodmax.types.UpdateList>(v)?
+}
+
