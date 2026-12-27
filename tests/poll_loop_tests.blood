@@ -1,0 +1,19 @@
+namespace bloodmax.tests
+
+priv fn pf_h(_ctx: bloodmax.core.EventContext, _ev: bloodmax.types.MessageCreatedUpdate) -> bloodmax.core.HandlerOutput {
+    bloodmax.core.HandlerOutput.handled()
+}
+
+test "MAX poll_for_steps runs bounded iterations" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()), bloodmax.fsm.MemoryStorage } {
+        let body = r#"{"updates":[{"update_type":"message_created","timestamp":1,"message":{"sender":{"user_id":7,"first_name":"A","is_bot":false},"recipient":{"chat_id":7,"chat_type":"dialog"},"timestamp":1,"body":{"mid":"m1","seq":1,"text":"hi"}}}],"marker":42}"#
+        http.ClientStubCtrl.on_get("/updates", 200, body)
+        let c = bloodmax.Client.new("tok")
+        let d = bloodmax.dispatcher.Dispatcher.new()
+        d.on_message(bloodmax.filters.MessageFilter.Any, pf_h)
+        let st = bloodmax.PollState {}
+        let res = bloodmax.poll_for_steps(c, d, mut st, Option.Some(0i64), Vec.new(), 2u64)?
+        assert res.steps == 2u64 && res.updates == 2u64 && res.handled == 2u64
+        assert st.marker is .Some(42i64)
+    }
+}
