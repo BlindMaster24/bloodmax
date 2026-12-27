@@ -10,3 +10,4 @@
 - Added file_attachment_token and send_formatted_text helpers; 1 test (31 total).
 - Added send_photo_url helper for image attachments with optional caption; 1 test (32 total).
 - Added MessageFilter.HasAttachment filter; 1 test (33 total).
+- Added CallbackFilter.UserId filter; 1 test (34 total).

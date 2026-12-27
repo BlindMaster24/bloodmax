@@ -1,0 +1,9 @@
+namespace bloodmax.tests
+
+test "MAX CallbackFilter.UserId matches callback user" {
+    let fixture = r#"{"update_type":"message_callback","timestamp":1700000001000,"callback":{"timestamp":1700000001000,"callback_id":"cb1","payload":"go:1","user":{"user_id":7,"first_name":"Ann","is_bot":false}},"message":{"sender":{"user_id":7,"first_name":"Ann","is_bot":false},"recipient":{"chat_id":7,"chat_type":"dialog"},"timestamp":1700000001000,"body":{"mid":"m1","seq":1}}}"#
+    let upd = std.json.decode<bloodmax.types.MessageCallbackUpdate>(fixture) ?? return
+    let ctx = bloodmax.core.EventContext { update_type: "message_callback", timestamp: 1700000001000i64, user_id: Option.Some(7i64), chat_id: Option.Some(7i64) }
+    assert bloodmax.filters.matches_callback(bloodmax.filters.CallbackFilter.UserId { user_id: 7i64 }, ctx, upd) == true
+    assert bloodmax.filters.matches_callback(bloodmax.filters.CallbackFilter.UserId { user_id: 8i64 }, ctx, upd) == false
+}
