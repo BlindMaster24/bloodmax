@@ -20,3 +20,4 @@
 - Added MessageFilter.AttachmentType with attachment kind mapping; 1 test (41 total).
 - Added CallbackFilter.HasPayload; 1 test (42 total).
 - - send_image_token helper and roadmap/changelog refresh.
+- Added events.command_arguments helper; 1 test (44 total).

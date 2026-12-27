@@ -75,3 +75,21 @@ pub fn context_ids(env: UpdateEnvelope) -> (Option<i64>, Option<i64>) {
     }
     (uid, cid)
 }
+
+/// Return the text after the first space for commands like "/ban user 1".
+pub fn command_arguments(upd: bloodmax.types.MessageCreatedUpdate) -> Option<str> {
+    match upd.message.body.text.clone() {
+        .Some(text) => {
+            if !text.starts_with("/") { return Option<str>.None }
+            let sp: Option<u64> = try { .Some(text.find(" ")?) } catch { std.NotFound { .. } => Option<u64>.None }
+            match sp {
+                .Some(pos) => {
+                    let rest = text[pos + 1u64..].clone()
+                    if rest.len() == 0u64 { Option<str>.None } else { Option.Some(rest) }
+                }
+                .None => Option<str>.None,
+            }
+        }
+        .None => Option<str>.None,
+    }
+}
