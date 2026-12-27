@@ -109,6 +109,7 @@ pub enum CallbackFilter {
     Custom { func: fn(bloodmax.core.EventContext, bloodmax.types.MessageCallbackUpdate) -> bool }
     UserId { user_id: i64 }
     CallbackId { callback_id: str }
+    HasPayload
 }
 
 pub fn matches_callback(filter: CallbackFilter, ctx: bloodmax.core.EventContext, upd: bloodmax.types.MessageCallbackUpdate) -> bool {
@@ -132,6 +133,7 @@ pub fn matches_callback(filter: CallbackFilter, ctx: bloodmax.core.EventContext,
             .None => false,
         },
         .CallbackId { callback_id } => upd.callback.callback_id == callback_id,
+        .HasPayload => upd.callback.payload is .Some(_),
     }
 }
 

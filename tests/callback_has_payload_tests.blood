@@ -1,0 +1,11 @@
+namespace bloodmax.tests
+
+test "MAX CallbackFilter.HasPayload checks payload presence" {
+    let fixture = r#"{"update_type":"message_callback","timestamp":1,"callback":{"timestamp":1,"callback_id":"cb1","payload":"go","user":{"user_id":7,"first_name":"A","is_bot":false}},"message":{"sender":{"user_id":7,"first_name":"A","is_bot":false},"recipient":{"chat_id":7,"chat_type":"dialog"},"timestamp":1,"body":{"mid":"m1","seq":1}}}"#
+    let fixture2 = r#"{"update_type":"message_callback","timestamp":1,"callback":{"timestamp":1,"callback_id":"cb2","user":{"user_id":7,"first_name":"A","is_bot":false}},"message":{"sender":{"user_id":7,"first_name":"A","is_bot":false},"recipient":{"chat_id":7,"chat_type":"dialog"},"timestamp":1,"body":{"mid":"m1","seq":1}}}"#
+    let a = std.json.decode<bloodmax.types.MessageCallbackUpdate>(fixture) ?? return
+    let b = std.json.decode<bloodmax.types.MessageCallbackUpdate>(fixture2) ?? return
+    let ctx = bloodmax.core.EventContext { update_type: "message_callback", timestamp: 1i64 }
+    assert bloodmax.filters.matches_callback(bloodmax.filters.CallbackFilter.HasPayload, ctx, a) == true
+    assert bloodmax.filters.matches_callback(bloodmax.filters.CallbackFilter.HasPayload, ctx, b) == false
+}
