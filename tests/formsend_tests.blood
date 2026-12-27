@@ -1,0 +1,16 @@
+namespace bloodmax.tests
+
+test "MAX file attachment and formatted send helpers" {
+    let f = bloodmax.file_attachment_token("up-tok")
+    let j = std.json.encode(f.clone())
+    assert j.contains("\"type\":\"file\"") && j.contains("\"token\":\"up-tok\"")
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_post("/messages", 200, r#"{"message":{"recipient":{"chat_id":7,"chat_type":"dialog"},"timestamp":1,"body":{"mid":"m","seq":1}}}"#)
+        let c = bloodmax.Client.new("tok")
+        let res = bloodmax.send_formatted_text(c, Option.None, Option.Some(7i64), "**hi**", bloodmax.types.TextFormat.Markdown)?
+        assert res.message.body.mid == "m"
+        let reqs = http.ClientStubCtrl.requests()
+        let ok = match reqs[0u64].body { .Json { data } => data.contains("\"format\":\"markdown\""), _ => false }
+        assert ok
+    }
+}

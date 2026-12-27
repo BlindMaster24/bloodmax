@@ -70,3 +70,14 @@ pub fn message_body_markdown(text: str, attachments: Vec<bloodmax.types.Attachme
 pub fn message_body_html(text: str, attachments: Vec<bloodmax.types.AttachmentRequest>) -> bloodmax.types.NewMessageBody {
     bloodmax.message_body_format(text, attachments, bloodmax.types.TextFormat.Html)
 }
+
+/// Build a file attachment request from an uploaded token.
+pub fn file_attachment_token(token: str) -> bloodmax.types.AttachmentRequest {
+    bloodmax.types.AttachmentRequest.FileAttachmentRequest(bloodmax.types.FileAttachmentRequest { type: "file", payload: bloodmax.types.UploadedInfo { token: Option.Some(token.clone()) } })
+}
+
+/// Send text with explicit Markdown/HTML formatting.
+pub fn send_formatted_text(c: bloodmax.Client, user_id: Option<i64>, chat_id: Option<i64>, text: str, format: bloodmax.types.TextFormat) -> bloodmax.types.SendMessageResult needs { http.Client } fails { bloodmax.MaxError } {
+    let body = bloodmax.message_body_format(text, Vec.new(), format)
+    bloodmax.send_message(c, user_id, chat_id, Option.None, body)?
+}
