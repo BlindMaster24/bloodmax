@@ -26,6 +26,7 @@ pub enum MessageFilter {
     FromUser { user_id: i64 }
     ChatId { chat_id: i64 }
     HasAttachment
+    TextEquals { text: str }
     Custom { func: fn(bloodmax.core.EventContext, bloodmax.types.MessageCreatedUpdate) -> bool }
 }
 
@@ -74,6 +75,10 @@ pub fn matches_message(filter: MessageFilter, ctx: bloodmax.core.EventContext, u
         }
         .HasAttachment => match upd.message.body.attachments.clone() {
             .Some(items) => items.len() > 0u64,
+            .None => false,
+        }
+        .TextEquals { text } => match upd.message.body.text.clone() {
+            .Some(t) => t == text,
             .None => false,
         }
         .Custom { func } => func(ctx, upd),
