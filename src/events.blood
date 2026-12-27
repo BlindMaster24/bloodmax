@@ -157,3 +157,16 @@ pub fn command_argument_list(upd: bloodmax.types.MessageCreatedUpdate) -> Vec<st
     if text.len() > start { out.push(text[start..text.len()].clone()) }
     out
 }
+
+/// Sender user id of a message_created update, if present.
+pub fn message_sender_id(upd: bloodmax.types.MessageCreatedUpdate) -> Option<i64> {
+    match upd.message.sender.clone() {
+        .Some(u) => Option.Some(u.user_id),
+        .None => Option<i64>.None,
+    }
+}
+
+/// User id that triggered a message_callback update.
+pub fn callback_user_id(upd: bloodmax.types.MessageCallbackUpdate) -> i64 {
+    upd.callback.user.user_id
+}

@@ -125,3 +125,8 @@ pub fn send_action(c: bloodmax.Client, chat_id: i64, action: bloodmax.types.Send
 pub fn send_typing_on(c: bloodmax.Client, chat_id: i64) -> std.json.Value needs { http.Client } fails { bloodmax.MaxError } {
     bloodmax.send_action(c, chat_id, bloodmax.types.SenderAction.TypingOn)?
 }
+
+/// Mark a chat as seen using SenderAction.MarkSeen.
+pub fn mark_seen(c: bloodmax.Client, chat_id: i64) -> std.json.Value needs { http.Client } fails { bloodmax.MaxError } {
+    bloodmax.send_action(c, chat_id, bloodmax.types.SenderAction.MarkSeen)?
+}

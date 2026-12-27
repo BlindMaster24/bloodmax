@@ -1,0 +1,18 @@
+namespace bloodmax.tests
+
+test "MAX sender/helper ids and mark_seen action" {
+    let fixture = r#"{"update_type":"message_created","timestamp":1,"message":{"sender":{"user_id":7,"first_name":"A","is_bot":false},"recipient":{"chat_id":7,"chat_type":"dialog"},"timestamp":1,"body":{"mid":"m1","seq":1,"text":"hi"}}}"#
+    let upd = std.json.decode<bloodmax.types.MessageCreatedUpdate>(fixture) ?? return
+    assert bloodmax.events.message_sender_id(upd) is .Some(7i64)
+    let cf = r#"{"update_type":"message_callback","timestamp":1,"callback":{"timestamp":1,"callback_id":"cb","user":{"user_id":9,"first_name":"B","is_bot":false}},"message":{"sender":{"user_id":7,"first_name":"A","is_bot":false},"recipient":{"chat_id":7,"chat_type":"dialog"},"timestamp":1,"body":{"mid":"m1","seq":1}}}"#
+    let cu = std.json.decode<bloodmax.types.MessageCallbackUpdate>(cf) ?? return
+    assert bloodmax.events.callback_user_id(cu) == 9i64
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_post("/chats/7/actions", 200, r#"{"success":true}"#)
+        let c = bloodmax.Client.new("tok")
+        let _ = bloodmax.mark_seen(c, 7i64)?
+        let reqs = http.ClientStubCtrl.requests()
+        let ok = match reqs[0u64].body { .Json { data } => data.contains("mark_seen"), _ => false }
+        assert ok
+    }
+}

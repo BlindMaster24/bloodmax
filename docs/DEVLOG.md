@@ -29,3 +29,4 @@
 - Added events.has_text helper; 1 test (50 total).
 - Big batch: TextEndsWith/FromBot filters, callback_payload, command_argument_list; docs/ROADMAP.md 1.0 plan.
 - DEVLOG: docs/ROADMAP.md added (all updates/media -> 1.0.0).
+- Added message_sender_id/callback_user_id helpers and mark_seen; 1 test (54 total).
