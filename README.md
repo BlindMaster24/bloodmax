@@ -12,6 +12,8 @@ MAX Messenger Bot API framework for the Blood programming language, generated fr
 - Long Poll / webhook helpers: raw `/updates` page retrieval with marker persistence and `parse_webhook_updates`.
 - aiogram-like runtime: `Dispatcher` with middleware chain, typed handlers for `message_created`/`message_callback`/`bot_started` and generic updates, filters (`Command`, `TextContains`, `Payload`, `PayloadPrefix`, `State`, `Custom`), `EventContext`, `Action.SendMessage` execution, FSM service with in-memory storage and `FsmChange`.
 
+- Discriminated unions + typed generated client methods, webhook dispatch, stateful polling, markdown/HTML bodies, photo/file attachments, filter set (user/chat/attachment/callback id), 37+ tests.
+
 ## Layout
 
 - `src/` library sources; `src/generated/` generated models/enums/requests/catalog (do not edit by hand).

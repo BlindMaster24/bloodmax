@@ -120,6 +120,7 @@ pub enum BotStartedFilter {
     State { state: str }
     Custom { func: fn(bloodmax.core.EventContext, bloodmax.types.BotStartedUpdate) -> bool }
     UserId { user_id: i64 }
+    ChatId { chat_id: i64 }
 }
 
 pub fn matches_bot_started(filter: BotStartedFilter, ctx: bloodmax.core.EventContext, upd: bloodmax.types.BotStartedUpdate) -> bool {
@@ -136,6 +137,10 @@ pub fn matches_bot_started(filter: BotStartedFilter, ctx: bloodmax.core.EventCon
         .Custom { func } => func(ctx, upd),
         .UserId { user_id } => match ctx.user_id {
             .Some(v) => v == user_id,
+            .None => false,
+        },
+        .ChatId { chat_id } => match ctx.chat_id {
+            .Some(v) => v == chat_id,
             .None => false,
         },
     }
