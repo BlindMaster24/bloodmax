@@ -1,0 +1,7 @@
+/// `bloodmax.examples`: runnable programs built on the `bloodmax` library.
+Package {
+    name: "bloodmax.examples"
+    version: "0.1.0"
+    entry: "bloodmax.examples.hello.main"
+    deps: [Dep { name: "bloodmax" }]
+}

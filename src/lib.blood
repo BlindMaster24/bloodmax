@@ -1,0 +1,12 @@
+/// `bloodmax`: MAX Messenger Bot API framework for Blood.
+namespace bloodmax
+
+/// Pinned upstream MAX OpenAPI schema version.
+pub fn schema_version() -> str {
+    "0.0.34"
+}
+
+/// Pinned upstream max-messenger/api-schema commit.
+pub fn schema_commit() -> str {
+    "0016ff3b8cd54c3842b662c8a440eb87ed9cb2b1"
+}

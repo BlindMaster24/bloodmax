@@ -1,0 +1,14 @@
+/// Hello example for bloodmax.
+namespace bloodmax.examples.hello
+
+pub fn message() -> str {
+    "hello from bloodmax (MAX Bot API ${bloodmax.schema_version()})"
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("${message()}\n")?
+}
+
+test "hello names the pinned MAX API version" {
+    assert message() == "hello from bloodmax (MAX Bot API 0.0.34)"
+}

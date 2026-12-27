@@ -1,0 +1,5 @@
+/// `bloodmax.tools`: schema code generators for bloodmax.
+Package {
+    name: "bloodmax.tools"
+    version: "0.1.0"
+}

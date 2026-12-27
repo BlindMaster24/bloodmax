@@ -1,0 +1,7 @@
+/// Initial schema probe for the pinned MAX OpenAPI YAML schema.
+namespace bloodmax.tools
+
+pub fn main() needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    let text = std.sys.Fs.read_text("schema/max-api-schema/schema.yaml")?
+    std.sys.Stdio.write_out("max-api-schema: ${text.len} bytes, openapi header: ${text.starts_with("openapi: 3.0.0")}\n")?
+}

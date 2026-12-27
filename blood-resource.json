@@ -1,0 +1,16 @@
+{
+  "$schema": "https://raw.githubusercontent.com/hashgraph-online/awesome-blood/main/schema/blood-resource-v1.1.0.schema.json",
+  "specVersion": "1.1.0",
+  "name": "bloodmax",
+  "version": "0.1.0",
+  "kind": "package",
+  "summary": "MAX Messenger Bot API framework for the Blood programming language with generated OpenAPI models/methods, Long Poll and webhook support.",
+  "url": "https://github.com/BlindMaster24/bloodmax",
+  "repository": { "type": "git", "url": "https://github.com/BlindMaster24/bloodmax" },
+  "license": "MIT",
+  "blood": { "testedVersions": ["0.0.23"], "notes": "Pre-alpha work in progress on Blood 0.0.23." },
+  "maturity": "experimental",
+  "topics": ["max", "max-messenger", "bot-api", "long-poll", "webhook"],
+  "maintainers": [{ "github": "BlindMaster24" }],
+  "safety": { "notes": ["Pre-alpha software; network clients and cryptography are unaudited."] }
+}
