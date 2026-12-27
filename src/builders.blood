@@ -81,3 +81,14 @@ pub fn send_formatted_text(c: bloodmax.Client, user_id: Option<i64>, chat_id: Op
     let body = bloodmax.message_body_format(text, Vec.new(), format)
     bloodmax.send_message(c, user_id, chat_id, Option.None, body)?
 }
+
+/// Send a photo attachment from a public URL with optional caption text.
+pub fn send_photo_url(c: bloodmax.Client, user_id: Option<i64>, chat_id: Option<i64>, url: str, caption: Option<str> = .None) -> bloodmax.types.SendMessageResult needs { http.Client } fails { bloodmax.MaxError } {
+    let atts: Vec<bloodmax.types.AttachmentRequest> = Vec.new()
+    atts.push(bloodmax.photo_attachment_url(url))
+    let body = match caption {
+        .Some(v) => bloodmax.types.NewMessageBody { text: Option.Some(v.clone()), attachments: Option.Some(atts) },
+        .None => bloodmax.types.NewMessageBody { attachments: Option.Some(atts) },
+    }
+    bloodmax.send_message(c, user_id, chat_id, Option.None, body)?
+}

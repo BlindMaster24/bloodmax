@@ -8,3 +8,4 @@
 - Extended Action with Call { method, path, params, body_json } and HandlerOutput.call_action; dispatcher runs arbitrary MAX API calls; 1 test (29 total).
 - Added poll_and_dispatch_once combining updates poll and dispatcher; 1 test (30 total).
 - Added file_attachment_token and send_formatted_text helpers; 1 test (31 total).
+- Added send_photo_url helper for image attachments with optional caption; 1 test (32 total).
