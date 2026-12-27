@@ -1,0 +1,37 @@
+/// MAX Bot API Long Poll echo bot example.
+///
+/// Run with MAX_BOT_TOKEN set in the environment.
+namespace bloodmax.examples.echo_bot
+
+priv fn on_message(_ctx: bloodmax.core.EventContext, ev: bloodmax.types.MessageCreatedUpdate) -> bloodmax.core.HandlerOutput {
+    let text = match ev.message.body.text {
+        .Some(v) => v.clone(),
+        .None => "",
+    }
+    bloodmax.core.HandlerOutput.text(Option.None, ev.message.recipient.chat_id, "echo: ${text}")
+}
+
+/// Entry point: long-poll MAX updates and echo text messages.
+pub fn main() needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, bloodmax.MaxError, bloodmax.fsm.FsmError } {
+    let token = std.sys.Env.var_non_empty("MAX_BOT_TOKEN") ?? ""
+    if token.len() == 0u64 {
+        std.sys.Stdio.write_out("set MAX_BOT_TOKEN to run the echo bot\n")?
+        return
+    }
+    provide { http.Client.Host, bloodmax.fsm.MemoryStorage } {
+        let c = bloodmax.Client.new(token)
+        let d = bloodmax.dispatcher.Dispatcher.new()
+        d.on_message(bloodmax.filters.MessageFilter.Any, on_message)
+        let marker: Option<i64> = Option.None
+        let types: Vec<str> = Vec.new()
+        let once = (std.sys.Env.var_non_empty("MAX_ONCE") ?? "").len() > 0u64
+        loop {
+            let page = bloodmax.get_updates_raw(c, Option.Some(100i64), Option.Some(30i64), marker, types)?
+            marker = page.marker
+            for i in 0..page.updates.len() {
+                let _ = d.dispatch(c, page.updates[i].clone())?
+            }
+            if once { break }
+        }
+    }
+}
