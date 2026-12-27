@@ -1,0 +1,47 @@
+namespace bloodmax.tests
+
+test "Client.get_me sends Authorization header and decodes BotInfo" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/me", 200, r#"{"user_id":1,"first_name":"Bot","is_bot":true,"username":"b"}"#)
+        let c = bloodmax.Client.new("tok123")
+        let me = bloodmax.get_me(c)?
+        assert me.user_id == 1i64
+        assert me.first_name == "Bot"
+        let reqs = http.ClientStubCtrl.requests()
+        assert reqs[0].url == "https://platform-api2.max.ru/me"
+        let auth_ok = match reqs[0].headers.get("authorization") { .Some(v) => v == "tok123", .None => false }
+        assert auth_ok
+    }
+}
+
+test "Client.send parses MAX API errors" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/chats/5", 404, r#"{"code":"not.found","message":"Chat not found"}"#)
+        let c = bloodmax.Client.new("tok")
+        let ok = try { let _ = bloodmax.get_chat(c, 5i64)?; false } catch { e => match e {
+            .Api { code, message, status } => code == "not.found" && message == "Chat not found" && status == 404u16
+            _ => false,
+        } }
+        assert ok
+    }
+}
+
+test "for message sends JSON body and query parameters" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_post("/messages", 200, r#"{"message":{"sender":{"user_id":1,"first_name":"B","is_bot":true},"recipient":{"chat_id":7,"chat_type":"dialog"},"timestamp":1700000000000,"body":{"mid":"m1","seq":1,"text":"ok"}}}"#)
+        let c = bloodmax.Client.new("tok")
+        let body = bloodmax.types.NewMessageBody { text: Option.Some("hi") }
+        let res = bloodmax.send_message(c, Option.Some(7i64), Option.None, Option.Some(true), body)?
+        assert res.message.timestamp == 1700000000000i64
+        let reqs = http.ClientStubCtrl.requests()
+        assert reqs[0].url == "https://platform-api2.max.ru/messages?user_id=7&disable_link_preview=true"
+        let body_ok = match reqs[0].body { .Json { data } => data.contains("\"text\":\"hi\""), _ => false }
+        assert body_ok
+    }
+}
+
+test "with_query percent-encodes values" {
+    let params: Vec<(str, str)> = Vec.new()
+    params.push(("q", "a b&c"))
+    assert bloodmax.with_query("/x", params) == "/x?q=a%20b%26c"
+}

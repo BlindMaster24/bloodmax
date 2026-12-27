@@ -1,0 +1,156 @@
+/// MAX Bot API HTTP client and typed helper methods.
+namespace bloodmax
+
+/// Error returned by MAX Bot API client calls.
+@derive(std.Show)
+pub enum MaxError {
+    /// API rejected the call with code/message.
+    Api { code: str, message: str, status: u16 }
+    /// Transport failed before an HTTP response arrived.
+    Transport(http.ClientError)
+    /// Response was malformed or not JSON.
+    BadResponse(str)
+    /// Typed result could not be decoded.
+    Decode(str)
+}
+
+/// HTTP client configuration.
+@derive(std.Show)
+pub struct ClientConfig {
+    pub base_url: str = "https://platform-api2.max.ru"
+    pub connect_timeout_ms: u64 = 10_000
+    pub headers_timeout_ms: u64 = 30_000
+    pub total_timeout_ms: u64 = 60_000
+    pub idle_timeout_ms: u64 = 30_000
+    pub max_response_bytes: u64 = 8_388_608
+}
+
+/// MAX Bot API client.
+pub struct Client {
+    pub config: ClientConfig
+    pub token: str
+}
+
+pub fn Client.new(token: str) -> Client {
+    Client { config: ClientConfig { base_url: "https://platform-api2.max.ru", connect_timeout_ms: 10_000u64, headers_timeout_ms: 30_000u64, total_timeout_ms: 60_000u64, idle_timeout_ms: 30_000u64, max_response_bytes: 8_388_608u64 }, token: token.clone() }
+}
+
+pub fn Client.with_base(token: str, base_url: str) -> Client {
+    Client { config: ClientConfig { base_url: base_url.clone(), connect_timeout_ms: 10_000u64, headers_timeout_ms: 30_000u64, total_timeout_ms: 60_000u64, idle_timeout_ms: 30_000u64, max_response_bytes: 8_388_608u64 }, token: token.clone() }
+}
+
+fn field(v: std.json.Value, key: str) -> Option<std.json.Value> {
+    try { .Some(v.get(key)?) } catch { std.NotFound { .. } => .None }
+}
+
+/// Percent-encode one query component.
+pub fn percent_encode(s: str) -> str {
+    let out = std.bytes.Bytes.new()
+    let hex = "0123456789ABCDEF"
+    for i in 0..s.len() {
+        let b = s.byte(i)
+        let safe = (b >= 'A' && b <= 'Z') || (b >= 'a' && b <= 'z') || (b >= '0' && b <= '9') || b == '-' || b == '_' || b == '.' || b == '~'
+        if safe {
+            out.push_byte(b)
+        } else {
+            out.push_byte('%')
+            let hi = hex.byte((b >> 4u8).to_u64())
+            let lo = hex.byte((b & 15u8).to_u64())
+            out.push_byte(hi)
+            out.push_byte(lo)
+        }
+    }
+    out.to_str() ?? s.clone()
+}
+
+/// Append query parameters (name/value pairs, already string-encoded) to a path.
+pub fn with_query(path: str, params: Vec<(str, str)>) -> str {
+    if params.len() == 0u64 { return path.clone() }
+    let out = std.bytes.Bytes.new()
+    out.push_str(path)
+    let qpos: Option<u64> = try { .Some(path.find("?")?) } catch { std.NotFound { .. } => .None }
+    let first = qpos is .None
+    for i in 0..params.len() {
+        if i == 0u64 && first { out.push_byte('?') }
+        else if !(i == 0u64 && first) { out.push_byte('&') }
+        out.push_str(percent_encode(params[i].0.clone()))
+        out.push_byte('=')
+        out.push_str(percent_encode(params[i].1.clone()))
+    }
+    out.to_str() ?? path.clone()
+}
+
+priv fn decode_error_body(body: str, status: u16) -> MaxError {
+    let parsed = try { std.json.Value.parse(body)? } catch { _ => return MaxError.Api { code: "http_${status}", message: body[0..std.num.min(body.len(), 200u64)].clone(), status } }
+    let code = match field(parsed.clone(), "code") { .Some(v) => v.as_str() ?? "http_${status}", .None => "http_${status}" }
+    let message = match field(parsed, "message") { .Some(v) => v.as_str() ?? "", .None => "" }
+    MaxError.Api { code: code.clone(), message: message.clone(), status }
+}
+
+/// Execute one HTTP request and return the decoded JSON result.
+pub fn Client.send(c: Client, method: str, path: str, body_json: Option<str>) -> std.json.Value needs { http.Client } fails { MaxError } {
+    let url = "${c.config.base_url}${path}"
+    let timeout = http.ClientTimeout { connect_ms: c.config.connect_timeout_ms, headers_ms: c.config.headers_timeout_ms, total_ms: c.config.total_timeout_ms, idle_ms: c.config.idle_timeout_ms }
+    let req = if method == "GET" { http.ClientRequest.get(url) }
+        else if method == "POST" { http.ClientRequest.post(url) }
+        else if method == "PUT" { http.ClientRequest.put(url) }
+        else if method == "PATCH" { http.ClientRequest.patch(url) }
+        else if method == "DELETE" { http.ClientRequest.delete(url) }
+        else { http.ClientRequest.get(url) }
+    let req2 = req.with_timeout(timeout).with_max_response_bytes(c.config.max_response_bytes)
+    let req3 = try { req2.with_header("Authorization", c.token)?.with_header("Accept", "application/json")?.with_header("Content-Type", "application/json")? } catch { _ => fail MaxError.BadResponse("invalid header") }
+    let req4 = match body_json {
+        .Some(b) => req3.with_json_body(b)
+        .None => req3
+    }
+    let resp = try { http.Client.execute(req4)? } catch { e => fail MaxError.Transport(e) }
+    let body = try { std.text.from_utf8_slice(resp.body)? } catch { _ => fail MaxError.BadResponse("response body is not UTF-8") }
+    if resp.status >= 400u16 { fail decode_error_body(body, resp.status) }
+    let root = try { std.json.Value.parse(body)? } catch { _ => fail MaxError.BadResponse("response body is not JSON") }
+    let failed = match field(root.clone(), "success") { .Some(v) => !(v.as_bool() ?? true), .None => false }
+    if failed { fail decode_error_body(body, resp.status) }
+    root
+}
+
+/// Decode a JSON value into a typed model.
+pub fn decode_typed<T: std.Json>(value: std.json.Value) -> T fails { MaxError } {
+    let json = std.json.encode(value)
+    try { std.json.decode<T>(json)? } catch { _ => fail MaxError.Decode("could not decode typed response") }
+}
+
+pub fn get_me(c: Client) -> bloodmax.types.BotInfo needs { http.Client } fails { MaxError } {
+    let v = c.send("GET", "/me", Option.None)?
+    decode_typed<bloodmax.types.BotInfo>(v)?
+}
+
+pub fn get_chat(c: Client, chat_id: i64) -> bloodmax.types.Chat needs { http.Client } fails { MaxError } {
+    let v = c.send("GET", "/chats/${chat_id}", Option.None)?
+    decode_typed<bloodmax.types.Chat>(v)?
+}
+
+pub fn get_updates(c: Client, limit: Option<i64>, timeout: Option<i64>, marker: Option<i64>, types: Vec<str>) -> bloodmax.types.UpdateList needs { http.Client } fails { MaxError } {
+    let params: Vec<(str, str)> = Vec.new()
+    match limit { .Some(v) => params.push(("limit", "${v}")), .None => {} }
+    match timeout { .Some(v) => params.push(("timeout", "${v}")), .None => {} }
+    match marker { .Some(v) => params.push(("marker", "${v}")), .None => {} }
+    if types.len() > 0u64 {
+        let joined = std.bytes.Bytes.new()
+        for i in 0..types.len() {
+            if i > 0u64 { joined.push_byte(',') }
+            joined.push_str(types[i].clone())
+        }
+        params.push(("types", joined.to_str() ?? ""))
+    }
+    let v = c.send("GET", with_query("/updates", params), Option.None)?
+    decode_typed<bloodmax.types.UpdateList>(v)?
+}
+
+pub fn send_message(c: Client, user_id: Option<i64>, chat_id: Option<i64>, disable_link_preview: Option<bool>, body: bloodmax.types.NewMessageBody) -> bloodmax.types.SendMessageResult needs { http.Client } fails { MaxError } {
+    let params: Vec<(str, str)> = Vec.new()
+    match user_id { .Some(v) => params.push(("user_id", "${v}")), .None => {} }
+    match chat_id { .Some(v) => params.push(("chat_id", "${v}")), .None => {} }
+    match disable_link_preview { .Some(v) => params.push(("disable_link_preview", if v { "true" } else { "false" })), .None => {} }
+    let body_json = std.json.encode(body)
+    let v = c.send("POST", with_query("/messages", params), .Some(body_json))?
+    decode_typed<bloodmax.types.SendMessageResult>(v)?
+}

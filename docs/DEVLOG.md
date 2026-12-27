@@ -3,3 +3,4 @@
 ## 2026-12-27
 - Created repository, pinned upstream schema snapshot with PROVENANCE.md, added workspace manifests, CI (Blood 0.0.23, package fetch, store cache, daily cache prune keeping newest three), hello example, AGENTS/README/DESIGN/PLAN docs.
 - Converted pinned OpenAPI YAML to schema.json (derived data) and built tools/openapi_gen.blood: schemas 133 -> 120 structs + 7 enums + 33 Request structs + operations catalog; all compile; 4 generated-model/catalog tests pass; gates green.
+- Added http package dependency; built Client on pkg/http (Authorization header, base https://platform-api2.max.ru, percent-encoded query, JSON body, MAX error parsing) and typed get_me/get_chat/get_updates/send_message; 4 client tests with http.Client.Stub. Suite 9 tests.
