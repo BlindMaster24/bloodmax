@@ -16,3 +16,4 @@
 - Added send_document_token helper; 1 test (37 total).
 - Added BotStartedFilter.ChatId; 1 test (38 total); README feature summary updated.
 - Added MessageFilter.TextEquals; 1 test (39 total).
+- Added MessageFilter.TextStartsWith; 1 test (40 total).
