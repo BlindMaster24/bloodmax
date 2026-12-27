@@ -12,3 +12,4 @@
 - Added MessageFilter.HasAttachment filter; 1 test (33 total).
 - Added CallbackFilter.UserId filter; 1 test (34 total).
 - Added BotStartedFilter.UserId filter; 1 test (35 total).
+- Added CallbackFilter.CallbackId; 1 test (36 total).
