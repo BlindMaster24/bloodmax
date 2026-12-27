@@ -1,0 +1,13 @@
+namespace bloodmax.tests
+
+test "MAX send_image_token sends image attachment with token" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_post("/messages", 200, r#"{"message":{"recipient":{"chat_id":7,"chat_type":"dialog"},"timestamp":1,"body":{"mid":"m","seq":1}}}"#)
+        let c = bloodmax.Client.new("tok")
+        let res = bloodmax.send_image_token(c, Option.None, Option.Some(7i64), "img-tok", Option.Some("cap"))?
+        assert res.message.body.mid == "m"
+        let reqs = http.ClientStubCtrl.requests()
+        let ok = match reqs[0u64].body { .Json { data } => data.contains("image") && data.contains("img-tok") && data.contains("cap"), _ => false }
+        assert ok
+    }
+}
