@@ -1,0 +1,18 @@
+namespace bloodmax.tests
+
+test "MAX callback_payload and command_argument_list" {
+    let cf = r#"{"update_type":"message_callback","timestamp":1,"callback":{"timestamp":1,"callback_id":"cb","payload":"go","user":{"user_id":7,"first_name":"A","is_bot":false}},"message":{"sender":{"user_id":7,"first_name":"A","is_bot":false},"recipient":{"chat_id":7,"chat_type":"dialog"},"timestamp":1,"body":{"mid":"m1","seq":1}}}"#
+    let cu = std.json.decode<bloodmax.types.MessageCallbackUpdate>(cf) ?? return
+    assert bloodmax.events.callback_payload(cu) is .Some("go")
+    let fixture = r#"{"update_type":"message_created","timestamp":1,"message":{"sender":{"user_id":7,"first_name":"A","is_bot":false},"recipient":{"chat_id":7,"chat_type":"dialog"},"timestamp":1,"body":{"mid":"m1","seq":1,"text":"/ban  user   1 2"}}}"#
+    let upd = std.json.decode<bloodmax.types.MessageCreatedUpdate>(fixture) ?? return
+    let toks = bloodmax.events.command_argument_list(upd)
+    assert toks.len() == 3u64 && toks[0u64] == "user" && toks[1u64] == "1" && toks[2u64] == "2"
+}
+
+test "MAX MessageFilter.FromBot matches sender flag" {
+    let fixture = r#"{"update_type":"message_created","timestamp":1,"message":{"sender":{"user_id":7,"first_name":"A","is_bot":false},"recipient":{"chat_id":7,"chat_type":"dialog"},"timestamp":1,"body":{"mid":"m1","seq":1,"text":"hi"}}}"#
+    let upd = std.json.decode<bloodmax.types.MessageCreatedUpdate>(fixture) ?? return
+    let ctx = bloodmax.core.EventContext { update_type: "message_created", timestamp: 1i64 }
+    assert bloodmax.filters.matches_message(bloodmax.filters.MessageFilter.FromBot, ctx, upd) == false
+}

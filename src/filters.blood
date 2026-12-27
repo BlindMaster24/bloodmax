@@ -23,9 +23,11 @@ pub enum MessageFilter {
     Command { name: str }
     TextContains { needle: str }
     TextStartsWith { prefix: str }
+    TextEndsWith { suffix: str }
     State { state: str }
     FromUser { user_id: i64 }
     ChatId { chat_id: i64 }
+    FromBot
     HasAttachment
     AttachmentType { kind: str }
     TextEquals { text: str }
@@ -67,6 +69,10 @@ pub fn matches_message(filter: MessageFilter, ctx: bloodmax.core.EventContext, u
             .Some(t) => t.starts_with(prefix),
             .None => false,
         }
+        .TextEndsWith { suffix } => match upd.message.body.text.clone() {
+            .Some(t) => t.ends_with(suffix),
+            .None => false,
+        }
         .State { state } => match ctx.state.clone() {
             .Some(cur) => cur == state,
             .None => false,
@@ -97,6 +103,7 @@ pub fn matches_message(filter: MessageFilter, ctx: bloodmax.core.EventContext, u
             .Some(t) => t == text,
             .None => false,
         }
+        .FromBot => match upd.message.sender { .Some(u) => u.is_bot, .None => false },
         .Custom { func } => func(ctx, upd),
     }
 }
@@ -166,6 +173,7 @@ pub fn matches_bot_started(filter: BotStartedFilter, ctx: bloodmax.core.EventCon
             .Some(v) => v == chat_id,
             .None => false,
         },
+        .FromBot => upd.message.sender.is_bot,
     }
 }
 

@@ -134,3 +134,26 @@ pub fn has_text(upd: bloodmax.types.MessageCreatedUpdate) -> bool {
         .None => false,
     }
 }
+
+/// Callback payload from a message_callback update, if present.
+pub fn callback_payload(upd: bloodmax.types.MessageCallbackUpdate) -> Option<str> {
+    upd.callback.payload.clone()
+}
+
+/// Split command arguments into whitespace-separated tokens.
+pub fn command_argument_list(upd: bloodmax.types.MessageCreatedUpdate) -> Vec<str> {
+    let out: Vec<str> = Vec.new()
+    let args = command_arguments(upd) ?? return out
+    let text = args.clone()
+    let start: u64 = 0u64
+    let i: u64 = 0u64
+    while i < text.len() {
+        if text.byte(i) == ' ' {
+            if i > start { out.push(text[start..i].clone()) }
+            start = i + 1u64
+        }
+        i += 1u64
+    }
+    if text.len() > start { out.push(text[start..text.len()].clone()) }
+    out
+}
