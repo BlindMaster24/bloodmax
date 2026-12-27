@@ -92,3 +92,14 @@ pub fn send_photo_url(c: bloodmax.Client, user_id: Option<i64>, chat_id: Option<
     }
     bloodmax.send_message(c, user_id, chat_id, Option.None, body)?
 }
+
+/// Send a file attachment from an uploaded token with optional caption.
+pub fn send_document_token(c: bloodmax.Client, user_id: Option<i64>, chat_id: Option<i64>, token: str, caption: Option<str> = .None) -> bloodmax.types.SendMessageResult needs { http.Client } fails { bloodmax.MaxError } {
+    let atts: Vec<bloodmax.types.AttachmentRequest> = Vec.new()
+    atts.push(bloodmax.file_attachment_token(token))
+    let body = match caption {
+        .Some(v) => bloodmax.types.NewMessageBody { text: Option.Some(v.clone()), attachments: Option.Some(atts) },
+        .None => bloodmax.types.NewMessageBody { attachments: Option.Some(atts) },
+    }
+    bloodmax.send_message(c, user_id, chat_id, Option.None, body)?
+}
