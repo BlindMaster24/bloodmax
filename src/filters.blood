@@ -173,7 +173,6 @@ pub fn matches_bot_started(filter: BotStartedFilter, ctx: bloodmax.core.EventCon
             .Some(v) => v == chat_id,
             .None => false,
         },
-        .FromBot => upd.message.sender.is_bot,
     }
 }
 
