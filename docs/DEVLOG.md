@@ -11,3 +11,4 @@
 - Added send_photo_url helper for image attachments with optional caption; 1 test (32 total).
 - Added MessageFilter.HasAttachment filter; 1 test (33 total).
 - Added CallbackFilter.UserId filter; 1 test (34 total).
+- Added BotStartedFilter.UserId filter; 1 test (35 total).

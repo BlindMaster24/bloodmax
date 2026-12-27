@@ -1,0 +1,9 @@
+namespace bloodmax.tests
+
+test "MAX BotStartedFilter.UserId matches context user" {
+    let fixture = r#"{"update_type":"bot_started","timestamp":1,"user":{"user_id":7,"first_name":"A","is_bot":false},"chat_id":9}"#
+    let upd = std.json.decode<bloodmax.types.BotStartedUpdate>(fixture) ?? return
+    let ctx = bloodmax.core.EventContext { update_type: "bot_started", timestamp: 1i64, user_id: Option.Some(7i64), chat_id: Option.Some(9i64) }
+    assert bloodmax.filters.matches_bot_started(bloodmax.filters.BotStartedFilter.UserId { user_id: 7i64 }, ctx, upd) == true
+    assert bloodmax.filters.matches_bot_started(bloodmax.filters.BotStartedFilter.UserId { user_id: 8i64 }, ctx, upd) == false
+}
