@@ -121,3 +121,8 @@ pub fn command_name(upd: bloodmax.types.MessageCreatedUpdate) -> Option<str> {
 pub fn is_update(env: UpdateEnvelope, update_type: str) -> bool {
     env.update_type == update_type
 }
+
+/// Text of a message_created update, or empty string when absent.
+pub fn message_text(upd: bloodmax.types.MessageCreatedUpdate) -> str {
+    match upd.message.body.text { .Some(t) => t.clone(), .None => "" }
+}

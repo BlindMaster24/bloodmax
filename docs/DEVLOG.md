@@ -24,3 +24,4 @@
 - Added events.command_name extractor; 1 test (45 total).
 - Added events.is_update helper; 1 test (46 total).
 - Added poll_for_steps bounded loop runner; 1 test (47 total).
+- Added events.message_text helper; 1 test (48 total).
