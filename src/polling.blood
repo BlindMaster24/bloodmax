@@ -1,0 +1,58 @@
+/// MAX Bot API Long Poll and webhook update retrieval helpers.
+namespace bloodmax
+
+/// Raw updates page with the next marker.
+pub struct PollPage {
+    pub updates: Vec<std.json.Value>
+    pub marker: Option<i64> = .None
+}
+
+priv fn json_field(v: std.json.Value, key: str) -> Option<std.json.Value> {
+    try { .Some(v.get(key)?) } catch { std.NotFound { .. } => .None }
+}
+
+/// Fetch one raw /updates page; updates remain JSON values for the dispatcher.
+pub fn get_updates_raw(c: Client, limit: Option<i64>, timeout: Option<i64>, marker: Option<i64>, types: Vec<str>) -> PollPage needs { http.Client } fails { MaxError } {
+    let params: Vec<(str, str)> = Vec.new()
+    match limit { .Some(v) => params.push(("limit", "${v}")), .None => {} }
+    match timeout { .Some(v) => params.push(("timeout", "${v}")), .None => {} }
+    match marker { .Some(v) => params.push(("marker", "${v}")), .None => {} }
+    if types.len() > 0u64 {
+        let joined = std.bytes.Bytes.new()
+        for i in 0..types.len() {
+            if i > 0u64 { joined.push_byte(',') }
+            joined.push_str(types[i].clone())
+        }
+        params.push(("types", joined.to_str() ?? ""))
+    }
+    let root = c.send("GET", with_query("/updates", params), Option.None)?
+    let updates: Vec<std.json.Value> = Vec.new()
+    match json_field(root.clone(), "updates") {
+        .Some(v) => match v {
+            .List { items } => { for i in 0..items.len() { updates.push(items[i].clone()) } }
+            _ => {}
+        },
+        .None => {}
+    }
+    let next_marker: Option<i64> = match json_field(root, "marker") {
+        .Some(v) => v.as_i64(),
+        .None => Option<i64>.None,
+    }
+    PollPage { updates, marker: next_marker }
+}
+
+/// Extract raw updates from a MAX webhook JSON body (object with "updates" array).
+pub fn parse_webhook_updates(body: str) -> Option<Vec<std.json.Value>> {
+    let root = try { std.json.Value.parse(body)? } catch { std.json.Bad { .. } => return Option<Vec<std.json.Value>>.None }
+    match json_field(root, "updates") {
+        .Some(v) => match v {
+            .List { items } => {
+                let out: Vec<std.json.Value> = Vec.new()
+                for i in 0..items.len() { out.push(items[i].clone()) }
+                .Some(out)
+            }
+            _ => Option<Vec<std.json.Value>>.None,
+        }
+        .None => Option<Vec<std.json.Value>>.None,
+    }
+}

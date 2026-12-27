@@ -1,0 +1,21 @@
+namespace bloodmax.tests
+
+test "MAX raw updates poll returns updates and marker with query params" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/updates", 200, r#"{"updates":[{"update_type":"message_created","timestamp":5}],"marker":123}"#)
+        let c = bloodmax.Client.new("tok")
+        let types: Vec<str> = Vec.new()
+        types.push("message_created")
+        let page = bloodmax.get_updates_raw(c, Option.Some(10i64), Option.Some(0i64), Option.None, types)?
+        assert page.updates.len() == 1u64
+        assert page.marker is .Some(123i64)
+        let reqs = http.ClientStubCtrl.requests()
+        assert reqs[0].url == "https://platform-api2.max.ru/updates?limit=10&timeout=0&types=message_created"
+    }
+}
+
+test "MAX webhook body parser extracts updates array" {
+    let updates = bloodmax.parse_webhook_updates(r#"{"updates":[{"update_type":"bot_started","timestamp":1}]}"#) ?? []
+    assert updates.len() == 1u64
+    assert bloodmax.parse_webhook_updates("[]") is .None
+}
