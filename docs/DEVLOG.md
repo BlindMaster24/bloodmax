@@ -1,3 +1,4 @@
 - Added keyboard/message builders (callback_button/link_button/inline_keyboard/message_body); tests. Updated CHANGELOG/SECURITY/README for v0.1.0 release.
 - Added photo attachment builders (photo_attachment_url, photo_attachment_token); 1 test (22 total).
 - Added src/webhook.blood handle_webhook: parse updates array, dispatch each via Dispatcher, aggregate counts; 1 test (23 total).
+- Added builders send_text and send_text_with_keyboard convenience helpers; 2 tests (25 total).

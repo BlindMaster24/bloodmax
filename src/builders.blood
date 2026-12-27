@@ -37,3 +37,17 @@ pub fn photo_attachment_token(token: str) -> bloodmax.types.AttachmentRequest {
     let payload = bloodmax.types.PhotoAttachmentRequestPayload { token: Option.Some(token.clone()) }
     bloodmax.types.AttachmentRequest.PhotoAttachmentRequest(bloodmax.types.PhotoAttachmentRequest { type: "image", payload })
 }
+
+/// Send plain text to a MAX user or chat.
+pub fn send_text(c: bloodmax.Client, user_id: Option<i64>, chat_id: Option<i64>, text: str) -> bloodmax.types.SendMessageResult needs { http.Client } fails { bloodmax.MaxError } {
+    let body = bloodmax.message_body(text.clone(), Vec.new())
+    bloodmax.send_message(c, user_id, chat_id, Option.None, body)?
+}
+
+/// Send text with an inline keyboard built from button rows.
+pub fn send_text_with_keyboard(c: bloodmax.Client, user_id: Option<i64>, chat_id: Option<i64>, text: str, rows: Vec<Vec<bloodmax.types.Button>>) -> bloodmax.types.SendMessageResult needs { http.Client } fails { bloodmax.MaxError } {
+    let atts: Vec<bloodmax.types.AttachmentRequest> = Vec.new()
+    atts.push(bloodmax.inline_keyboard(rows))
+    let body = bloodmax.message_body(text.clone(), atts)
+    bloodmax.send_message(c, user_id, chat_id, Option.None, body)?
+}

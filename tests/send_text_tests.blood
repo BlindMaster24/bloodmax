@@ -1,0 +1,28 @@
+namespace bloodmax.tests
+
+test "MAX send_text helper posts text message" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_post("/messages", 200, r#"{"message":{"recipient":{"chat_id":7,"chat_type":"dialog"},"timestamp":1,"body":{"mid":"m","seq":1,"text":"hi"}}}"#)
+        let c = bloodmax.Client.new("tok")
+        let res = bloodmax.send_text(c, Option.None, Option.Some(7i64), "hi")?
+        assert res.message.body.mid == "m"
+        let reqs = http.ClientStubCtrl.requests()
+        let ok = match reqs[0].body { .Json { data } => data.contains("hi") && reqs[0].url.contains("chat_id=7"), _ => false }
+        assert ok
+    }
+}
+
+test "MAX send_text_with_keyboard helper includes inline keyboard" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_post("/messages", 200, r#"{"message":{"recipient":{"chat_id":7,"chat_type":"dialog"},"timestamp":1,"body":{"mid":"m2","seq":2}}}"#)
+        let row: Vec<bloodmax.types.Button> = Vec.new()
+        row.push(bloodmax.callback_button("Go", "go"))
+        let rows: Vec<Vec<bloodmax.types.Button>> = Vec.new()
+        rows.push(row)
+        let c = bloodmax.Client.new("tok")
+        let _ = bloodmax.send_text_with_keyboard(c, Option.Some(7i64), Option.None, "choose", rows)?
+        let reqs = http.ClientStubCtrl.requests()
+        let ok = match reqs[0].body { .Json { data } => data.contains("inline_keyboard") && data.contains("choose"), _ => false }
+        assert ok
+    }
+}
