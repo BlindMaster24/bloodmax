@@ -25,3 +25,15 @@ pub fn message_body(text: str, attachments: Vec<bloodmax.types.AttachmentRequest
         bloodmax.types.NewMessageBody { text: Option.Some(text.clone()), attachments: Option.Some(attachments.clone()) }
     }
 }
+
+/// Build a photo attachment request from a public URL.
+pub fn photo_attachment_url(url: str) -> bloodmax.types.AttachmentRequest {
+    let payload = bloodmax.types.PhotoAttachmentRequestPayload { url: Option.Some(url.clone()) }
+    bloodmax.types.AttachmentRequest.PhotoAttachmentRequest(bloodmax.types.PhotoAttachmentRequest { type: "image", payload })
+}
+
+/// Build a photo attachment request from an uploaded token.
+pub fn photo_attachment_token(token: str) -> bloodmax.types.AttachmentRequest {
+    let payload = bloodmax.types.PhotoAttachmentRequestPayload { token: Option.Some(token.clone()) }
+    bloodmax.types.AttachmentRequest.PhotoAttachmentRequest(bloodmax.types.PhotoAttachmentRequest { type: "image", payload })
+}

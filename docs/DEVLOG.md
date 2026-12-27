@@ -1,1 +1,2 @@
 - Added keyboard/message builders (callback_button/link_button/inline_keyboard/message_body); tests. Updated CHANGELOG/SECURITY/README for v0.1.0 release.
+- Added photo attachment builders (photo_attachment_url, photo_attachment_token); 1 test (22 total).

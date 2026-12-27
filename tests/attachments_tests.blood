@@ -1,0 +1,16 @@
+namespace bloodmax.tests
+
+test "MAX photo attachment builders encode image attachments" {
+    let a = bloodmax.photo_attachment_url("https://example.com/p.jpg")
+    let j = std.json.encode(a.clone())
+    assert j.contains("\"type\":\"image\"") && j.contains("https://example.com/p.jpg")
+    let round = std.json.decode<bloodmax.types.AttachmentRequest>(j)?
+    let ok = match round {
+        .PhotoAttachmentRequest(v) => v.payload.url is .Some("https://example.com/p.jpg") && v.payload.token is .None,
+        _ => false,
+    }
+    assert ok
+    let b = bloodmax.photo_attachment_token("tok123")
+    let jb = std.json.encode(b)
+    assert jb.contains("\"token\":\"tok123\"")
+}
