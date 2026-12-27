@@ -2,7 +2,7 @@
 
 MAX Messenger Bot API framework for the Blood programming language, generated from the pinned MAX Bot API OpenAPI 3.0.0 schema (version 0.0.34, base URL https://platform-api2.max.ru).
 
-Pre-alpha work in progress toward `v0.1.0`. See [docs/PLAN.md](docs/PLAN.md) and [docs/DESIGN.md](docs/DESIGN.md).
+`v0.1.0` (pre-alpha). See [CHANGELOG.md](CHANGELOG.md). See [docs/PLAN.md](docs/PLAN.md) and [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Features implemented
 

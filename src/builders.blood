@@ -1,0 +1,27 @@
+/// Convenience builders for MAX keyboards, attachments and message bodies.
+namespace bloodmax
+
+/// Build a callback button for an inline keyboard.
+pub fn callback_button(text: str, payload: str) -> bloodmax.types.Button {
+    bloodmax.types.Button.CallbackButton(bloodmax.types.CallbackButton { type: "callback", text: text.clone(), payload: payload.clone() })
+}
+
+/// Build a link button.
+pub fn link_button(text: str, url: str) -> bloodmax.types.Button {
+    bloodmax.types.Button.LinkButton(bloodmax.types.LinkButton { type: "link", text: text.clone(), url: url.clone() })
+}
+
+/// Build an inline keyboard attachment from rows of buttons.
+pub fn inline_keyboard(rows: Vec<Vec<bloodmax.types.Button>>) -> bloodmax.types.AttachmentRequest {
+    let payload = bloodmax.types.InlineKeyboardAttachmentRequestPayload { buttons: rows.clone() }
+    bloodmax.types.AttachmentRequest.InlineKeyboardAttachmentRequest(bloodmax.types.InlineKeyboardAttachmentRequest { type: "inline_keyboard", payload })
+}
+
+/// Build a NewMessageBody with text and optional attachments (keyboard, media requests).
+pub fn message_body(text: str, attachments: Vec<bloodmax.types.AttachmentRequest>) -> bloodmax.types.NewMessageBody {
+    if attachments.len() == 0u64 {
+        bloodmax.types.NewMessageBody { text: Option.Some(text.clone()) }
+    } else {
+        bloodmax.types.NewMessageBody { text: Option.Some(text.clone()), attachments: Option.Some(attachments.clone()) }
+    }
+}
