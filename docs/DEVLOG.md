@@ -17,3 +17,4 @@
 - Added BotStartedFilter.ChatId; 1 test (38 total); README feature summary updated.
 - Added MessageFilter.TextEquals; 1 test (39 total).
 - Added MessageFilter.TextStartsWith; 1 test (40 total).
+- Added MessageFilter.AttachmentType with attachment kind mapping; 1 test (41 total).

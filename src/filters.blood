@@ -27,6 +27,7 @@ pub enum MessageFilter {
     FromUser { user_id: i64 }
     ChatId { chat_id: i64 }
     HasAttachment
+    AttachmentType { kind: str }
     TextEquals { text: str }
     Custom { func: fn(bloodmax.core.EventContext, bloodmax.types.MessageCreatedUpdate) -> bool }
 }
@@ -80,6 +81,16 @@ pub fn matches_message(filter: MessageFilter, ctx: bloodmax.core.EventContext, u
         }
         .HasAttachment => match upd.message.body.attachments.clone() {
             .Some(items) => items.len() > 0u64,
+            .None => false,
+        }
+        .AttachmentType { kind } => match upd.message.body.attachments.clone() {
+            .Some(items) => {
+                let found = false
+                for i in 0..items.len() {
+                    if attachment_kind(items[i].clone()) == kind { found = true }
+                }
+                found
+            }
             .None => false,
         }
         .TextEquals { text } => match upd.message.body.text.clone() {
@@ -153,5 +164,19 @@ pub fn matches_bot_started(filter: BotStartedFilter, ctx: bloodmax.core.EventCon
             .Some(v) => v == chat_id,
             .None => false,
         },
+    }
+}
+
+priv fn attachment_kind(a: bloodmax.types.Attachment) -> str {
+    match a {
+        .PhotoAttachment(_) => "image",
+        .VideoAttachment(_) => "video",
+        .AudioAttachment(_) => "audio",
+        .FileAttachment(_) => "file",
+        .StickerAttachment(_) => "sticker",
+        .ContactAttachment(_) => "contact",
+        .InlineKeyboardAttachment(_) => "inline_keyboard",
+        .ShareAttachment(_) => "share",
+        .LocationAttachment(_) => "location",
     }
 }

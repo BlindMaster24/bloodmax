@@ -1,0 +1,9 @@
+namespace bloodmax.tests
+
+test "MAX AttachmentType filter matches attachment kind" {
+    let fixture = r#"{"update_type":"message_created","timestamp":1,"message":{"sender":{"user_id":7,"first_name":"A","is_bot":false},"recipient":{"chat_id":7,"chat_type":"dialog"},"timestamp":1,"body":{"mid":"m1","seq":1,"attachments":[{"type":"image","payload":{"photo_id":1,"token":"t","url":"u"}}]}}}"#
+    let upd = std.json.decode<bloodmax.types.MessageCreatedUpdate>(fixture) ?? return
+    let ctx = bloodmax.core.EventContext { update_type: "message_created", timestamp: 1i64 }
+    assert bloodmax.filters.matches_message(bloodmax.filters.MessageFilter.AttachmentType { kind: "image" }, ctx, upd) == true
+    assert bloodmax.filters.matches_message(bloodmax.filters.MessageFilter.AttachmentType { kind: "video" }, ctx, upd) == false
+}
