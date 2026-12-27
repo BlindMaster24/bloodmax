@@ -85,6 +85,10 @@ priv fn run_actions(c: bloodmax.Client, actions: Vec<bloodmax.core.Action>) -> u
                 let _ = bloodmax.send_message(c, user_id, chat_id, Option.None, body)?
                 count += 1u64
             }
+            .Call { method, path, params, body_json } => {
+                let _ = c.send(method.clone(), bloodmax.with_query(path.clone(), params.clone()), body_json.clone())?
+                count += 1u64
+            }
         }
     }
     count

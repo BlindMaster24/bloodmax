@@ -20,6 +20,7 @@ pub enum HandlerResult {
 
 pub enum Action {
     SendMessage { user_id: Option<i64>, chat_id: Option<i64>, text: str }
+    Call { method: str, path: str, params: Vec<(str, str)>, body_json: Option<str> }
 }
 
 pub struct HandlerOutput {
@@ -39,6 +40,18 @@ pub fn HandlerOutput.skip() -> HandlerOutput {
 pub fn HandlerOutput.text(user_id: Option<i64>, chat_id: Option<i64>, text: str) -> HandlerOutput {
     let actions: Vec<Action> = Vec.new()
     actions.push(Action.SendMessage { user_id, chat_id, text: text.clone() })
+    HandlerOutput { result: HandlerResult.Handled, fsm: bloodmax.fsm.FsmChange.Keep, actions }
+}
+
+/// Build an arbitrary MAX API call action.
+pub fn Action.call(method: str, path: str, params: Vec<(str, str)>, body_json: Option<str>) -> Action {
+    Action.Call { method: method.clone(), path: path.clone(), params: params.clone(), body_json: body_json.clone() }
+}
+
+/// Handled output that runs one arbitrary MAX API call.
+pub fn HandlerOutput.call_action(method: str, path: str, params: Vec<(str, str)>, body_json: Option<str>) -> HandlerOutput {
+    let actions: Vec<Action> = Vec.new()
+    actions.push(Action.call(method, path, params, body_json))
     HandlerOutput { result: HandlerResult.Handled, fsm: bloodmax.fsm.FsmChange.Keep, actions }
 }
 
