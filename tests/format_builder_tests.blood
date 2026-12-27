@@ -1,0 +1,12 @@
+namespace bloodmax.tests
+
+test "MAX message body format helpers set markdown and html format" {
+    let md = bloodmax.message_body_markdown("**hi**", Vec.new())
+    let j = std.json.encode(md.clone())
+    assert j.contains("\"format\":\"markdown\"") && j.contains("**hi**")
+    let html = bloodmax.message_body_html("<b>hi</b>", Vec.new())
+    let jh = std.json.encode(html)
+    assert jh.contains("\"format\":\"html\"") && jh.contains("<b>hi</b>")
+    let dec = std.json.decode<bloodmax.types.NewMessageBody>(j)?
+    assert dec.format is .Some(bloodmax.types.TextFormat.Markdown)
+}

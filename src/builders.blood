@@ -51,3 +51,22 @@ pub fn send_text_with_keyboard(c: bloodmax.Client, user_id: Option<i64>, chat_id
     let body = bloodmax.message_body(text.clone(), atts)
     bloodmax.send_message(c, user_id, chat_id, Option.None, body)?
 }
+
+/// Build a NewMessageBody with explicit TextFormat (markdown/html).
+pub fn message_body_format(text: str, attachments: Vec<bloodmax.types.AttachmentRequest>, format: bloodmax.types.TextFormat) -> bloodmax.types.NewMessageBody {
+    if attachments.len() == 0u64 {
+        bloodmax.types.NewMessageBody { text: Option.Some(text.clone()), format: Option.Some(format) }
+    } else {
+        bloodmax.types.NewMessageBody { text: Option.Some(text.clone()), attachments: Option.Some(attachments.clone()), format: Option.Some(format) }
+    }
+}
+
+/// Build a Markdown-formatted message body.
+pub fn message_body_markdown(text: str, attachments: Vec<bloodmax.types.AttachmentRequest>) -> bloodmax.types.NewMessageBody {
+    bloodmax.message_body_format(text, attachments, bloodmax.types.TextFormat.Markdown)
+}
+
+/// Build an HTML-formatted message body.
+pub fn message_body_html(text: str, attachments: Vec<bloodmax.types.AttachmentRequest>) -> bloodmax.types.NewMessageBody {
+    bloodmax.message_body_format(text, attachments, bloodmax.types.TextFormat.Html)
+}
