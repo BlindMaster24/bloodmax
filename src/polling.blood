@@ -56,3 +56,15 @@ pub fn parse_webhook_updates(body: str) -> Option<Vec<std.json.Value>> {
         .None => Option<Vec<std.json.Value>>.None,
     }
 }
+
+/// Stateful MAX Long Poll cursor (marker).
+pub struct PollState {
+    pub marker: Option<i64> = .None
+}
+
+/// Fetch the next updates page, advancing state.marker.
+pub fn poll_once(c: Client, mut st: PollState, timeout: Option<i64>, types: Vec<str>) -> Vec<std.json.Value> needs { http.Client } fails { MaxError } {
+    let page = get_updates_raw(c, Option.Some(100i64), timeout, st.marker, types)?
+    st.marker = page.marker
+    page.updates
+}

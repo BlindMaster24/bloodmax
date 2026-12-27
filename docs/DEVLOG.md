@@ -2,3 +2,4 @@
 - Added photo attachment builders (photo_attachment_url, photo_attachment_token); 1 test (22 total).
 - Added src/webhook.blood handle_webhook: parse updates array, dispatch each via Dispatcher, aggregate counts; 1 test (23 total).
 - Added builders send_text and send_text_with_keyboard convenience helpers; 2 tests (25 total).
+- Added stateful PollState + poll_once with marker persistence; 1 test (26 total).

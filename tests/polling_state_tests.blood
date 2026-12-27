@@ -1,0 +1,15 @@
+namespace bloodmax.tests
+
+test "MAX poll_once advances marker across pages" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_get("/updates", 200, r#"{"updates":[{"update_type":"message_created","timestamp":1}],"marker":42}"#)
+        let c = bloodmax.Client.new("tok")
+        let st = bloodmax.PollState {}
+        let page1 = bloodmax.poll_once(c, mut st, Option.Some(0i64), Vec.new())?
+        assert page1.len() == 1u64 && st.marker is .Some(42i64)
+        let page2 = bloodmax.poll_once(c, mut st, Option.Some(0i64), Vec.new())?
+        assert page2.len() == 1u64
+        let reqs = http.ClientStubCtrl.requests()
+        assert reqs[1u64].url.contains("marker=42")
+    }
+}
