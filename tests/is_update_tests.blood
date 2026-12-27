@@ -1,0 +1,8 @@
+namespace bloodmax.tests
+
+test "MAX is_update checks update_type" {
+    let env = bloodmax.events.parse_update(std.json.Value.parse(r#"{"update_type":"message_created","timestamp":1}"#)?) ?? return
+    assert bloodmax.events.is_update(env, "message_created") == true
+    let env2 = bloodmax.events.parse_update(std.json.Value.parse(r#"{"update_type":"message_callback","timestamp":1}"#)?) ?? return
+    assert bloodmax.events.is_update(env2, "message_created") == false
+}

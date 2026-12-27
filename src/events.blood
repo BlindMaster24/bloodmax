@@ -116,3 +116,8 @@ pub fn command_name(upd: bloodmax.types.MessageCreatedUpdate) -> Option<str> {
         .None => Option<str>.None,
     }
 }
+
+/// True when the envelope has the given update_type.
+pub fn is_update(env: UpdateEnvelope, update_type: str) -> bool {
+    env.update_type == update_type
+}
