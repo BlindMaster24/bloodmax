@@ -1,0 +1,13 @@
+namespace bloodmax.tests
+
+test "MAX send_action posts sender action body" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()) } {
+        http.ClientStubCtrl.on_post("/chats/7/actions", 200, r#"{"success":true}"#)
+        let c = bloodmax.Client.new("tok")
+        let _ = bloodmax.send_typing_on(c, 7i64)?
+        let reqs = http.ClientStubCtrl.requests()
+        assert reqs[0u64].url.ends_with("/chats/7/actions")
+        let ok = match reqs[0u64].body { .Json { data } => data.contains("typing_on"), _ => false }
+        assert ok
+    }
+}

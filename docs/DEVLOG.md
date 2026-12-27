@@ -25,3 +25,4 @@
 - Added events.is_update helper; 1 test (46 total).
 - Added poll_for_steps bounded loop runner; 1 test (47 total).
 - Added events.message_text helper; 1 test (48 total).
+- Added send_action/send_typing_on helpers for SenderAction; 1 test (49 total).

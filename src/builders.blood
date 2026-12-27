@@ -114,3 +114,14 @@ pub fn send_image_token(c: bloodmax.Client, user_id: Option<i64>, chat_id: Optio
     }
     bloodmax.send_message(c, user_id, chat_id, Option.None, body)?
 }
+
+/// Send a sender action such as typing_on or mark_seen to a chat.
+pub fn send_action(c: bloodmax.Client, chat_id: i64, action: bloodmax.types.SenderAction) -> std.json.Value needs { http.Client } fails { bloodmax.MaxError } {
+    let req = bloodmax.types.SendActionRequest { chatId: chat_id, body: bloodmax.types.ActionRequestBody { action } }
+    bloodmax.api.send_action(c, req)?
+}
+
+/// Show the typing indicator in a MAX chat.
+pub fn send_typing_on(c: bloodmax.Client, chat_id: i64) -> std.json.Value needs { http.Client } fails { bloodmax.MaxError } {
+    bloodmax.send_action(c, chat_id, bloodmax.types.SenderAction.TypingOn)?
+}
