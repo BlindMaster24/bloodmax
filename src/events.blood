@@ -1,0 +1,77 @@
+/// MAX Bot API update envelope parsing and typed decoding.
+namespace bloodmax.events
+
+pub struct UpdateEnvelope {
+    pub update_type: str
+    pub timestamp: i64
+    pub raw: std.json.Value
+}
+
+priv fn field(v: std.json.Value, key: str) -> Option<std.json.Value> {
+    try { .Some(v.get(key)?) } catch { std.NotFound { .. } => .None }
+}
+
+pub fn parse_update(value: std.json.Value) -> Option<UpdateEnvelope> {
+    if !value.is_object() { return Option<UpdateEnvelope>.None }
+    let utype = match field(value.clone(), "update_type") { .Some(v) => v.as_str() ?? "", .None => "" }
+    if utype.len() == 0u64 { return Option<UpdateEnvelope>.None }
+    let ts = match field(value.clone(), "timestamp") { .Some(v) => v.as_i64() ?? 0i64, .None => 0i64 }
+    .Some(UpdateEnvelope { update_type: utype.clone(), timestamp: ts, raw: value.clone() })
+}
+
+pub fn decode_as<T: std.Json>(raw: std.json.Value) -> Option<T> {
+    let json = std.json.encode(raw)
+    let out: Result<T, std.json.Bad> = try { .Ok(std.json.decode<T>(json)?) } catch { e => .Err(e) }
+    match out {
+        .Ok(v) => .Some(v),
+        .Err(_) => Option<T>.None,
+    }
+}
+
+pub fn as_message_created(env: UpdateEnvelope) -> Option<bloodmax.types.MessageCreatedUpdate> {
+    decode_as<bloodmax.types.MessageCreatedUpdate>(env.raw)
+}
+pub fn as_message_callback(env: UpdateEnvelope) -> Option<bloodmax.types.MessageCallbackUpdate> {
+    decode_as<bloodmax.types.MessageCallbackUpdate>(env.raw)
+}
+pub fn as_bot_started(env: UpdateEnvelope) -> Option<bloodmax.types.BotStartedUpdate> {
+    decode_as<bloodmax.types.BotStartedUpdate>(env.raw)
+}
+
+/// Extract (user_id, chat_id) from common update types when available.
+pub fn context_ids(env: UpdateEnvelope) -> (Option<i64>, Option<i64>) {
+    let uid: Option<i64> = .None
+    let cid: Option<i64> = .None
+    if env.update_type == "message_created" {
+        match as_message_created(env) {
+            .Some(u) => {
+                match u.message.sender {
+                    .Some(s) => uid = .Some(s.user_id),
+                    .None => {}
+                }
+                cid = u.message.recipient.chat_id
+            }
+            .None => {}
+        }
+    } else if env.update_type == "message_callback" {
+        match as_message_callback(env) {
+            .Some(cb) => {
+                uid = .Some(cb.callback.user.user_id)
+                match cb.message {
+                    .Some(msg) => { cid = msg.recipient.chat_id }
+                    .None => {}
+                }
+            }
+            .None => {}
+        }
+    } else if env.update_type == "bot_started" {
+        match as_bot_started(env) {
+            .Some(b) => {
+                uid = .Some(b.user.user_id)
+                cid = .Some(b.chat_id)
+            }
+            .None => {}
+        }
+    }
+    (uid, cid)
+}

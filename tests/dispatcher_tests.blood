@@ -1,0 +1,102 @@
+namespace bloodmax.tests
+
+priv fn dsp_message_json(text: str) -> str {
+    "{\"update_type\":\"message_created\",\"timestamp\":1700000000000,\"message\":{\"sender\":{\"user_id\":7,\"first_name\":\"Ann\",\"is_bot\":false},\"recipient\":{\"chat_id\":7,\"chat_type\":\"dialog\"},\"timestamp\":1700000000000,\"body\":{\"mid\":\"m1\",\"seq\":1,\"text\":\"${text}\"}}}"
+}
+
+priv fn dsp_callback_json() -> str {
+    "{\"update_type\":\"message_callback\",\"timestamp\":1700000001000,\"callback\":{\"timestamp\":1700000001000,\"callback_id\":\"cb1\",\"payload\":\"go:1\",\"user\":{\"user_id\":7,\"first_name\":\"Ann\",\"is_bot\":false}},\"message\":{\"sender\":{\"user_id\":7,\"first_name\":\"Ann\",\"is_bot\":false},\"recipient\":{\"chat_id\":7,\"chat_type\":\"dialog\"},\"timestamp\":1700000001000,\"body\":{\"mid\":\"m1\",\"seq\":1}}}"
+}
+
+priv fn dsp_result_json() -> str {
+    r#"{"message":{"sender":{"user_id":1,"first_name":"B","is_bot":true},"recipient":{"chat_id":7,"chat_type":"dialog"},"timestamp":1700000000000,"body":{"mid":"m2","seq":2,"text":"pong"}}}"#
+}
+
+priv fn dsp_on_start(_ctx: bloodmax.core.EventContext, ev: bloodmax.types.MessageCreatedUpdate) -> bloodmax.core.HandlerOutput {
+    let cid = ev.message.recipient.chat_id ?? 0i64
+    let out = bloodmax.core.HandlerOutput.text(Option.None, Option.Some(cid), "pong")
+    bloodmax.core.HandlerOutput.with_fsm(out, bloodmax.fsm.FsmChange.SetState { state: "greeted" })
+}
+
+priv fn dsp_on_callback(_ctx: bloodmax.core.EventContext, _ev: bloodmax.types.MessageCallbackUpdate) -> bloodmax.core.HandlerOutput {
+    bloodmax.core.HandlerOutput.handled()
+}
+
+priv fn dsp_on_started(_ctx: bloodmax.core.EventContext, ev: bloodmax.types.BotStartedUpdate) -> bloodmax.core.HandlerOutput {
+    bloodmax.core.HandlerOutput.text(Option.None, Option.Some(ev.chat_id), "welcome")
+}
+
+priv fn dsp_stop_middleware(_ctx: bloodmax.core.EventContext, _env: bloodmax.events.UpdateEnvelope) -> bloodmax.core.MiddlewareOutcome {
+    bloodmax.core.MiddlewareOutcome.Stop
+}
+
+test "MAX dispatcher routes message command, runs action and saves FSM state" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()), bloodmax.fsm.MemoryStorage } {
+        http.ClientStubCtrl.on_post("/messages", 200, dsp_result_json())
+        let client = bloodmax.Client.new("tok")
+        let d = bloodmax.dispatcher.Dispatcher.new()
+        d.on_message(bloodmax.filters.MessageFilter.Command { name: "start" }, dsp_on_start)
+        let value = std.json.Value.parse(dsp_message_json("/start hello"))?
+        let report = d.dispatch(client, value)?
+        assert report.update_type == "message_created"
+        assert report.handled == true
+        assert report.actions_run == 1u64
+        assert http.ClientStubCtrl.request_count() == 1u64
+        let reqs = http.ClientStubCtrl.requests()
+        assert reqs[0].url == "https://platform-api2.max.ru/messages?chat_id=7"
+        let key = bloodmax.fsm.key_for(bloodmax.fsm.FsmStrategy.UserInChat, 7i64, 7i64)
+        let rec = bloodmax.fsm.load_record(key)?
+        assert rec.state is .Some("greeted")
+    }
+}
+
+test "MAX dispatcher callback prefix filter handles without actions" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()), bloodmax.fsm.MemoryStorage } {
+        let client = bloodmax.Client.new("tok")
+        let d = bloodmax.dispatcher.Dispatcher.new()
+        d.on_callback(bloodmax.filters.CallbackFilter.PayloadPrefix { prefix: "go:" }, dsp_on_callback)
+        let value = std.json.Value.parse(dsp_callback_json())?
+        let report = d.dispatch(client, value)?
+        assert report.update_type == "message_callback"
+        assert report.handled == true
+        assert report.actions_run == 0u64
+        assert http.ClientStubCtrl.request_count() == 0u64
+    }
+}
+
+test "MAX dispatcher bot_started filter sends welcome and middleware can stop" {
+    provide { http.Client.Stub(http.ClientStubConfig.empty()), bloodmax.fsm.MemoryStorage } {
+        http.ClientStubCtrl.on_post("/messages", 200, dsp_result_json())
+        let client = bloodmax.Client.new("tok")
+        let d = bloodmax.dispatcher.Dispatcher.new()
+        d.on_bot_started(bloodmax.filters.BotStartedFilter.Payload { data: "promo" }, dsp_on_started)
+        let json = "{\"update_type\":\"bot_started\",\"timestamp\":1,\"chat_id\":9,\"user\":{\"user_id\":7,\"first_name\":\"A\",\"is_bot\":false},\"payload\":\"promo\"}"
+        let report = d.dispatch(client, std.json.Value.parse(json)?)?
+        assert report.handled == true && report.actions_run == 1u64
+        let d2 = bloodmax.dispatcher.Dispatcher.new()
+        d2.use_middleware(dsp_stop_middleware)
+        d2.on_message(bloodmax.filters.MessageFilter.Any, dsp_on_start)
+        let before = http.ClientStubCtrl.request_count()
+        let r2 = d2.dispatch(client, std.json.Value.parse(dsp_message_json("/start"))?)?
+        assert r2.handled == false
+        assert http.ClientStubCtrl.request_count() == before
+    }
+}
+
+test "MAX FSM MemoryStorage set_state, set_data and clear_data" {
+    provide { bloodmax.fsm.MemoryStorage } {
+        let key = bloodmax.fsm.key_for(bloodmax.fsm.FsmStrategy.Chat, 10i64, 20i64)
+        bloodmax.fsm.FsmStorage.set_state(key, Option.Some("form"))?
+        bloodmax.fsm.FsmStorage.set_data(key, "name", std.json.Value.parse("\"Ann\"")?)?
+        let rec = bloodmax.fsm.load_record(key)?
+        assert rec.state is .Some("form")
+        assert rec.data.len() == 1u64
+        bloodmax.fsm.FsmStorage.clear_data(key)?
+        let rec2 = bloodmax.fsm.load_record(key)?
+        assert rec2.state is .Some("form")
+        assert rec2.data.len() == 0u64
+        bloodmax.fsm.FsmStorage.clear(key)?
+        let rec3 = bloodmax.fsm.load_record(key)?
+        assert rec3.state is .None
+    }
+}

@@ -1,0 +1,52 @@
+/// Shared dispatch context, middleware and handler output types for MAX bots.
+namespace bloodmax.core
+
+pub struct EventContext {
+    pub update_type: str
+    pub timestamp: i64
+    pub user_id: Option<i64> = .None
+    pub chat_id: Option<i64> = .None
+    pub state: Option<str> = .None
+    pub fsm_data: Map<str, std.json.Value> = Map.new<str, std.json.Value>()
+    pub data: Map<str, std.json.Value> = Map.new<str, std.json.Value>()
+}
+
+@derive(std.Eq, Copy)
+pub enum HandlerResult {
+    Continue
+    Handled
+    Stop
+}
+
+pub enum Action {
+    SendMessage { user_id: Option<i64>, chat_id: Option<i64>, text: str }
+}
+
+pub struct HandlerOutput {
+    pub result: HandlerResult
+    pub fsm: bloodmax.fsm.FsmChange
+    pub actions: Vec<Action>
+}
+
+pub fn HandlerOutput.handled() -> HandlerOutput {
+    HandlerOutput { result: HandlerResult.Handled, fsm: bloodmax.fsm.FsmChange.Keep, actions: Vec.new() }
+}
+
+pub fn HandlerOutput.skip() -> HandlerOutput {
+    HandlerOutput { result: HandlerResult.Continue, fsm: bloodmax.fsm.FsmChange.Keep, actions: Vec.new() }
+}
+
+pub fn HandlerOutput.text(user_id: Option<i64>, chat_id: Option<i64>, text: str) -> HandlerOutput {
+    let actions: Vec<Action> = Vec.new()
+    actions.push(Action.SendMessage { user_id, chat_id, text: text.clone() })
+    HandlerOutput { result: HandlerResult.Handled, fsm: bloodmax.fsm.FsmChange.Keep, actions }
+}
+
+pub fn HandlerOutput.with_fsm(out: HandlerOutput, change: bloodmax.fsm.FsmChange) -> HandlerOutput {
+    HandlerOutput { result: out.result, fsm: change.clone(), actions: out.actions.clone() }
+}
+
+pub enum MiddlewareOutcome {
+    Continue { ctx: EventContext }
+    Stop
+}

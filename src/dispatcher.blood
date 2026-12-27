@@ -1,0 +1,194 @@
+/// MAX bot update dispatcher: middleware chain, typed handlers, FSM and action execution.
+namespace bloodmax.dispatcher
+
+pub struct MessageHandler {
+    pub filter: bloodmax.filters.MessageFilter
+    pub handler: fn(bloodmax.core.EventContext, bloodmax.types.MessageCreatedUpdate) -> bloodmax.core.HandlerOutput
+}
+pub struct CallbackHandler {
+    pub filter: bloodmax.filters.CallbackFilter
+    pub handler: fn(bloodmax.core.EventContext, bloodmax.types.MessageCallbackUpdate) -> bloodmax.core.HandlerOutput
+}
+pub struct BotStartedHandler {
+    pub filter: bloodmax.filters.BotStartedFilter
+    pub handler: fn(bloodmax.core.EventContext, bloodmax.types.BotStartedUpdate) -> bloodmax.core.HandlerOutput
+}
+pub struct UpdateHandler {
+    pub filter: bloodmax.filters.BasicFilter<bloodmax.events.UpdateEnvelope>
+    pub handler: fn(bloodmax.core.EventContext, bloodmax.events.UpdateEnvelope) -> bloodmax.core.HandlerOutput
+}
+
+pub struct Dispatcher {
+    pub middlewares: Vec<fn(bloodmax.core.EventContext, bloodmax.events.UpdateEnvelope) -> bloodmax.core.MiddlewareOutcome>
+    pub message_handlers: Vec<MessageHandler>
+    pub callback_handlers: Vec<CallbackHandler>
+    pub bot_started_handlers: Vec<BotStartedHandler>
+    pub update_handlers: Vec<UpdateHandler>
+    pub fsm_strategy: bloodmax.fsm.FsmStrategy = .UserInChat
+}
+
+pub fn Dispatcher.new() -> Dispatcher {
+    Dispatcher { middlewares: Vec.new(), message_handlers: Vec.new(), callback_handlers: Vec.new(), bot_started_handlers: Vec.new(), update_handlers: Vec.new(), fsm_strategy: .UserInChat }
+}
+
+pub fn Dispatcher.use_middleware(mut d: Dispatcher, mw: fn(bloodmax.core.EventContext, bloodmax.events.UpdateEnvelope) -> bloodmax.core.MiddlewareOutcome) {
+    d.middlewares.push(mw)
+}
+pub fn Dispatcher.on_message(mut d: Dispatcher, filter: bloodmax.filters.MessageFilter, handler: fn(bloodmax.core.EventContext, bloodmax.types.MessageCreatedUpdate) -> bloodmax.core.HandlerOutput) {
+    d.message_handlers.push(MessageHandler { filter: filter.clone(), handler })
+}
+pub fn Dispatcher.on_callback(mut d: Dispatcher, filter: bloodmax.filters.CallbackFilter, handler: fn(bloodmax.core.EventContext, bloodmax.types.MessageCallbackUpdate) -> bloodmax.core.HandlerOutput) {
+    d.callback_handlers.push(CallbackHandler { filter: filter.clone(), handler })
+}
+pub fn Dispatcher.on_bot_started(mut d: Dispatcher, filter: bloodmax.filters.BotStartedFilter, handler: fn(bloodmax.core.EventContext, bloodmax.types.BotStartedUpdate) -> bloodmax.core.HandlerOutput) {
+    d.bot_started_handlers.push(BotStartedHandler { filter: filter.clone(), handler })
+}
+pub fn Dispatcher.on_update(mut d: Dispatcher, filter: bloodmax.filters.BasicFilter<bloodmax.events.UpdateEnvelope>, handler: fn(bloodmax.core.EventContext, bloodmax.events.UpdateEnvelope) -> bloodmax.core.HandlerOutput) {
+    d.update_handlers.push(UpdateHandler { filter: filter.clone(), handler })
+}
+
+@derive(std.Show, std.Eq)
+pub struct DispatchReport {
+    pub update_type: str
+    pub handled: bool
+    pub actions_run: u64
+}
+
+priv fn apply_fsm(key: bloodmax.fsm.FsmKey, mut ctx: bloodmax.core.EventContext, change: bloodmax.fsm.FsmChange) -> () needs { bloodmax.fsm.FsmStorage } fails { bloodmax.fsm.FsmError } {
+    match change {
+        .Keep => {}
+        .SetState { state } => {
+            bloodmax.fsm.FsmStorage.set_state(key, Option.Some(state.clone()))?
+            ctx.state = Option.Some(state.clone())
+        }
+        .ClearState => {
+            bloodmax.fsm.FsmStorage.set_state(key, Option.None)?
+            ctx.state = Option.None
+        }
+        .SetData { field, value } => {
+            bloodmax.fsm.FsmStorage.set_data(key, field.clone(), value.clone())?
+            ctx.fsm_data.insert(field.clone(), value.clone())
+        }
+        .ClearData => {
+            bloodmax.fsm.FsmStorage.clear_data(key)?
+            ctx.fsm_data = Map.new<str, std.json.Value>()
+        }
+    }
+}
+
+priv fn run_actions(c: bloodmax.Client, actions: Vec<bloodmax.core.Action>) -> u64 needs { http.Client } fails { bloodmax.MaxError } {
+    let count: u64 = 0u64
+    for i in 0..actions.len() {
+        match actions[i].clone() {
+            .SendMessage { user_id, chat_id, text } => {
+                let body = bloodmax.types.NewMessageBody { text: Option.Some(text.clone()) }
+                let _ = bloodmax.send_message(c, user_id, chat_id, Option.None, body)?
+                count += 1u64
+            }
+        }
+    }
+    count
+}
+
+pub fn Dispatcher.dispatch(d: Dispatcher, c: bloodmax.Client, value: std.json.Value) -> DispatchReport needs { http.Client, bloodmax.fsm.FsmStorage } fails { bloodmax.MaxError, bloodmax.fsm.FsmError } {
+    let env = match bloodmax.events.parse_update(value) {
+        .Some(e) => e,
+        .None => return DispatchReport { update_type: "", handled: false, actions_run: 0u64 },
+    }
+    let (uid, cid) = bloodmax.events.context_ids(env.clone())
+    let key = bloodmax.fsm.key_for(d.fsm_strategy, cid ?? 0i64, uid ?? 0i64)
+    let rec = bloodmax.fsm.load_record(key)?
+    let ctx = bloodmax.core.EventContext {
+        update_type: env.update_type.clone(),
+        timestamp: env.timestamp,
+        user_id: uid,
+        chat_id: cid,
+        state: rec.state.clone(),
+        fsm_data: rec.data.clone(),
+        data: Map.new<str, std.json.Value>(),
+    }
+    for i in 0..d.middlewares.len() {
+        let mw = d.middlewares[i]
+        match mw(ctx, env) {
+            .Continue { ctx: next } => { ctx = next.clone() }
+            .Stop => { return DispatchReport { update_type: env.update_type.clone(), handled: false, actions_run: 0u64 } }
+        }
+    }
+    let actions_run: u64 = 0u64
+    let handled: bool = false
+    if env.update_type == "message_created" {
+        match bloodmax.events.as_message_created(env.clone()) {
+            .Some(ev) => {
+                for i in 0..d.message_handlers.len() {
+                    let f = d.message_handlers[i].filter.clone()
+                    let h = d.message_handlers[i].handler
+                    if bloodmax.filters.matches_message(f, ctx, ev) {
+                        let out = h(ctx.clone(), ev)
+                        let skip = match out.result { .Continue => true, _ => false }
+                        if !skip {
+                            apply_fsm(key, mut ctx, out.fsm)?
+                            actions_run += run_actions(c, out.actions)?
+                            handled = true
+                            match out.result { .Stop => break, _ => {} }
+                        }
+                    }
+                }
+            }
+            .None => {}
+        }
+    } else if env.update_type == "message_callback" {
+        match bloodmax.events.as_message_callback(env.clone()) {
+            .Some(ev) => {
+                for i in 0..d.callback_handlers.len() {
+                    let f = d.callback_handlers[i].filter.clone()
+                    let h = d.callback_handlers[i].handler
+                    if bloodmax.filters.matches_callback(f, ctx, ev) {
+                        let out = h(ctx.clone(), ev)
+                        let skip = match out.result { .Continue => true, _ => false }
+                        if !skip {
+                            apply_fsm(key, mut ctx, out.fsm)?
+                            actions_run += run_actions(c, out.actions)?
+                            handled = true
+                            match out.result { .Stop => break, _ => {} }
+                        }
+                    }
+                }
+            }
+            .None => {}
+        }
+    } else if env.update_type == "bot_started" {
+        match bloodmax.events.as_bot_started(env.clone()) {
+            .Some(ev) => {
+                for i in 0..d.bot_started_handlers.len() {
+                    let f = d.bot_started_handlers[i].filter.clone()
+                    let h = d.bot_started_handlers[i].handler
+                    if bloodmax.filters.matches_bot_started(f, ctx, ev) {
+                        let out = h(ctx.clone(), ev)
+                        let skip = match out.result { .Continue => true, _ => false }
+                        if !skip {
+                            apply_fsm(key, mut ctx, out.fsm)?
+                            actions_run += run_actions(c, out.actions)?
+                            handled = true
+                            match out.result { .Stop => break, _ => {} }
+                        }
+                    }
+                }
+            }
+            .None => {}
+        }
+    }
+    for i in 0..d.update_handlers.len() {
+        let f = d.update_handlers[i].filter.clone()
+        let h = d.update_handlers[i].handler
+        if bloodmax.filters.matches_basic(f, ctx, env) {
+            let out = h(ctx.clone(), env)
+            let skip = match out.result { .Continue => true, _ => false }
+            if !skip {
+                apply_fsm(key, mut ctx, out.fsm)?
+                actions_run += run_actions(c, out.actions)?
+                handled = true
+            }
+        }
+    }
+    DispatchReport { update_type: env.update_type.clone(), handled, actions_run }
+}
