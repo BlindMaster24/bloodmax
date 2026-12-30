@@ -30,3 +30,4 @@
 - Big batch: TextEndsWith/FromBot filters, callback_payload, command_argument_list; docs/ROADMAP.md 1.0 plan.
 - DEVLOG: docs/ROADMAP.md added (all updates/media -> 1.0.0).
 - Added message_sender_id/callback_user_id helpers and mark_seen; 1 test (54 total).
+- Engine update 0.0.25 -> 0.0.27: bumped toolchain to 0.0.27, package.lock to 635fdfc3b31d, CI setup-blood pin to v0.0.27, added source: .Blood to root Grants, direct tls dependency and tls.Unaudited in echo_bot example, direct http dependency in examples/package.blood; 54 tests passed, check/lint/build and deterministic generator green.
